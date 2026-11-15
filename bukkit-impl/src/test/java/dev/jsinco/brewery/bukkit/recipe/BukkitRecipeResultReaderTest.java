@@ -1,6 +1,7 @@
 package dev.jsinco.brewery.bukkit.recipe;
 
 import dev.jsinco.brewery.api.brew.BrewQuality;
+import dev.jsinco.brewery.api.recipe.BrewCustomModelData;
 import dev.jsinco.brewery.api.recipe.QualityData;
 import dev.jsinco.brewery.api.recipe.RecipeResult;
 import org.bukkit.Color;
@@ -14,9 +15,11 @@ import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.util.List;
+import java.util.function.Consumer;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+@SuppressWarnings("deprecation") // deprecated API still needs tests
 class BukkitRecipeResultReaderTest {
 
     @Test
@@ -137,7 +140,145 @@ class BukkitRecipeResultReaderTest {
         }
     }
 
-    private ConfigurationSection createConfig(String yaml) throws IOException {
+    @Test
+    void readRecipeResults_customModelData_legacyFormat() throws IOException {
+        ConfigurationSection section = createConfig("""
+            potion-attributes:
+              name: "Test Brew"
+              color: "BLUE"
+              custom-model-data: "10/20/30"
+            """);
+
+        QualityData<RecipeResult<ItemStack>> result = new BukkitRecipeResultReader().readRecipeResults(section);
+
+        assertQuality(result, BrewQuality.BAD, r -> {
+            assertEquals(10, r.customModelData());
+            assertEquals(new BrewCustomModelData(10), r.customModelDataComponent());
+        });
+        assertQuality(result, BrewQuality.GOOD, r -> {
+            assertEquals(20, r.customModelData());
+            assertEquals(new BrewCustomModelData(20), r.customModelDataComponent());
+        });
+        assertQuality(result, BrewQuality.EXCELLENT, r -> {
+            assertEquals(30, r.customModelData());
+            assertEquals(new BrewCustomModelData(30), r.customModelDataComponent());
+        });
+    }
+
+    @Test
+    void readRecipeResults_customModelData_legacyFormatFloat() throws IOException {
+        ConfigurationSection section = createConfig("""
+            potion-attributes:
+              name: "Test Brew"
+              color: "BLUE"
+              custom-model-data: "1.1/1.2/1.3"
+            """);
+
+        QualityData<RecipeResult<ItemStack>> result = new BukkitRecipeResultReader().readRecipeResults(section);
+
+        assertQuality(result, BrewQuality.BAD, r -> {
+            assertEquals(-1, r.customModelData());
+            assertEquals(new BrewCustomModelData(1.1f), r.customModelDataComponent());
+        });
+        assertQuality(result, BrewQuality.GOOD, r -> {
+            assertEquals(-1, r.customModelData());
+            assertEquals(new BrewCustomModelData(1.2f), r.customModelDataComponent());
+        });
+        assertQuality(result, BrewQuality.EXCELLENT, r -> {
+            assertEquals(-1, r.customModelData());
+            assertEquals(new BrewCustomModelData(1.3f), r.customModelDataComponent());
+        });
+    }
+
+    @Test
+    void readRecipeResults_customModelData_modernFormat() throws IOException {
+        ConfigurationSection section = createConfig("""
+            potion-attributes:
+              name: "Test Brew"
+              color: "BLUE"
+              custom-model-data:
+                floats: "10/20/30"
+                flags: "false/true/true"
+                strings: "bad/good/excellent"
+                colors: "#ff0000/#00ff00/#0000ff"
+            """);
+
+        QualityData<RecipeResult<ItemStack>> result = new BukkitRecipeResultReader().readRecipeResults(section);
+
+        assertQuality(result, BrewQuality.BAD, r -> {
+            assertEquals(-1, r.customModelData());
+            assertEquals(
+                    customModelData(10, false, "bad", java.awt.Color.decode("#ff0000")),
+                    r.customModelDataComponent()
+            );
+        });
+        assertQuality(result, BrewQuality.GOOD, r -> {
+            assertEquals(-1, r.customModelData());
+            assertEquals(
+                    customModelData(20, true, "good", java.awt.Color.decode("#00ff00")),
+                    r.customModelDataComponent()
+            );
+        });
+        assertQuality(result, BrewQuality.EXCELLENT, r -> {
+            assertEquals(-1, r.customModelData());
+            assertEquals(
+                    customModelData(30, true, "excellent", java.awt.Color.decode("#0000ff")),
+                    r.customModelDataComponent()
+            );
+        });
+    }
+
+    @Test
+    void readRecipeResults_customModelData_modernListFormat() throws IOException {
+        ConfigurationSection section = createConfig("""
+            potion-attributes:
+              name: "Test Brew"
+              color: "BLUE"
+              custom-model-data:
+                floats:
+                  - "+10"
+                  - "++20"
+                  - "+++30"
+                flags:
+                  - "+false"
+                  - "++true"
+                  - "+++true"
+                strings:
+                  - "+bad"
+                  - "++good"
+                  - "+++excellent"
+                colors:
+                  - "+#ff0000"
+                  - "++#00ff00"
+                  - "+++#0000ff"
+            """);
+
+        QualityData<RecipeResult<ItemStack>> result = new BukkitRecipeResultReader().readRecipeResults(section);
+
+        assertQuality(result, BrewQuality.BAD, r -> {
+            assertEquals(-1, r.customModelData());
+            assertEquals(
+                    customModelData(10, false, "bad", java.awt.Color.decode("#ff0000")),
+                    r.customModelDataComponent()
+            );
+        });
+        assertQuality(result, BrewQuality.GOOD, r -> {
+            assertEquals(-1, r.customModelData());
+            assertEquals(
+                    customModelData(20, true, "good", java.awt.Color.decode("#00ff00")),
+                    r.customModelDataComponent()
+            );
+        });
+        assertQuality(result, BrewQuality.EXCELLENT, r -> {
+            assertEquals(-1, r.customModelData());
+            assertEquals(
+                    customModelData(30, true, "excellent", java.awt.Color.decode("#0000ff")),
+                    r.customModelDataComponent()
+            );
+        });
+    }
+
+    private static ConfigurationSection createConfig(String yaml) throws IOException {
         File tempFile = File.createTempFile("test", ".yml");
         tempFile.deleteOnExit();
         try (FileWriter writer = new FileWriter(tempFile)) {
@@ -148,13 +289,19 @@ class BukkitRecipeResultReaderTest {
         return yamlFile.getConfigurationSection("");
     }
 
-    private void assertQuality(QualityData<RecipeResult<ItemStack>> result, BrewQuality quality, java.util.function.Consumer<RecipeResult<ItemStack>> assertions) {
+    private static BrewCustomModelData customModelData(float f, boolean b, String s, java.awt.Color c) {
+        return new BrewCustomModelData(List.of(f), List.of(b), List.of(s), List.of(c));
+    }
+
+    private static void assertQuality(QualityData<RecipeResult<ItemStack>> result, BrewQuality quality,
+                                      Consumer<RecipeResult<ItemStack>> assertions) {
         RecipeResult<ItemStack> recipeResult = result.get(quality);
         assertNotNull(recipeResult, "Quality " + quality + " should not be null");
         assertions.accept(recipeResult);
     }
 
-    private void assertRecipeEffects(QualityData<RecipeResult<ItemStack>> result, BrewQuality quality, java.util.function.Consumer<RecipeEffectsImpl> assertions) {
+    private static void assertRecipeEffects(QualityData<RecipeResult<ItemStack>> result, BrewQuality quality,
+                                            Consumer<RecipeEffectsImpl> assertions) {
         RecipeResult<ItemStack> recipeResult = result.get(quality);
         assertNotNull(recipeResult, "Quality " + quality + " should not be null");
         assertNotNull(recipeResult.recipeEffects(), "RecipeEffects should not be null for " + quality);
@@ -162,7 +309,7 @@ class BukkitRecipeResultReaderTest {
         assertions.accept((RecipeEffectsImpl) recipeResult.recipeEffects());
     }
 
-    private void assertColorEquals(Color expected, java.awt.Color actual) {
+    private static void assertColorEquals(Color expected, java.awt.Color actual) {
         assertEquals(expected.asRGB(), actual.getRGB() & 0xFFFFFF);
     }
 

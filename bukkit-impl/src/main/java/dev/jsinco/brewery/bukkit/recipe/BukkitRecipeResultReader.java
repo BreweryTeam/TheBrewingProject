@@ -5,6 +5,7 @@ import dev.jsinco.brewery.api.effect.modifier.DrunkenModifier;
 import dev.jsinco.brewery.api.event.EventData;
 import dev.jsinco.brewery.api.moment.Interval;
 import dev.jsinco.brewery.api.moment.Moment;
+import dev.jsinco.brewery.api.recipe.BrewCustomModelData;
 import dev.jsinco.brewery.api.recipe.QualityData;
 import dev.jsinco.brewery.api.recipe.QualityDataBuilder;
 import dev.jsinco.brewery.api.recipe.RecipeResult;
@@ -15,20 +16,17 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffectType;
+import org.jspecify.annotations.Nullable;
 import org.simpleyaml.configuration.ConfigurationSection;
 
-import java.util.HashMap;
-import java.util.Locale;
-import java.util.Map;
+import java.util.*;
+import java.util.function.Function;
 
 public class BukkitRecipeResultReader implements RecipeResultReader<ItemStack> {
     @Override
     public QualityData<RecipeResult<ItemStack>> readRecipeResults(ConfigurationSection configurationSection) {
         QualityDataBuilder<RecipeResult<ItemStack>, BukkitRecipeResult.Builder> qualityDataBuilder = new QualityDataBuilder<>(BukkitRecipeResult.Builder::new);
-        qualityDataBuilder.addOptional(configurationSection.getString("potion-attributes.custom-model-data"),
-                Integer::parseInt,
-                BukkitRecipeResult.Builder::customModelData
-        );
+        qualityDataBuilder.addOptional(getCustomModelData(configurationSection), BukkitRecipeResult.Builder::customModelData);
         qualityDataBuilder.addOptionalString(configurationSection.getString("potion-attributes.item-model"), BukkitRecipeResult.Builder::itemModel);
         qualityDataBuilder.addOptionalStringList(configurationSection.getStringList("potion-attributes.lore"), BukkitRecipeResult.Builder::lore);
         qualityDataBuilder.addOptional(configurationSection.getString("potion-attributes.glint"), Boolean::parseBoolean, BukkitRecipeResult.Builder::glint);
@@ -51,6 +49,46 @@ public class BukkitRecipeResultReader implements RecipeResultReader<ItemStack> {
         qualityDataBuilder.addOptionalString(configurationSection.getString("potion-attributes.custom-id"), BukkitRecipeResult.Builder::customId);
         qualityDataBuilder.add(getRecipeEffects(configurationSection), BukkitRecipeResult.Builder::recipeEffects);
         return qualityDataBuilder.build();
+    }
+
+    private static @Nullable QualityData<BrewCustomModelData> getCustomModelData(ConfigurationSection configurationSection) {
+        if (!configurationSection.isSet("potion-attributes.custom-model-data")) {
+            return null;
+        } else if (configurationSection.isConfigurationSection("potion-attributes.custom-model-data")) {
+            return getModernCustomModelData(configurationSection.getConfigurationSection("potion-attributes.custom-model-data"));
+        } else {
+            return QualityData.readQualityFactoredString(configurationSection.getString("potion-attributes.custom-model-data"))
+                    .map(Float::parseFloat)
+                    .map(BrewCustomModelData::new);
+        }
+    }
+
+    private static QualityData<BrewCustomModelData> getModernCustomModelData(ConfigurationSection configurationSection) {
+        QualityData<List<Float>> floatsData = getCustomModelDataField(configurationSection, "floats", Float::parseFloat);
+        QualityData<List<Boolean>> flagsData = getCustomModelDataField(configurationSection, "flags", Boolean::parseBoolean);
+        QualityData<List<String>> stringsData = getCustomModelDataField(configurationSection, "strings", s -> s);
+        QualityData<List<java.awt.Color>> colorsData = getCustomModelDataField(configurationSection, "colors", s -> new java.awt.Color(ColorUtil.parseColorString(s).asRGB()));
+        return QualityData.fromValueMapper(quality -> new BrewCustomModelData(
+                floatsData.get(quality),
+                flagsData.get(quality),
+                stringsData.get(quality),
+                colorsData.get(quality)
+        ));
+    }
+
+    private static <T> QualityData<List<T>> getCustomModelDataField(ConfigurationSection configurationSection, String fieldName, Function<String, T> mapper) {
+        if (!configurationSection.isSet(fieldName)) {
+            return QualityData.equalValued(Collections.emptyList());
+        } else if (configurationSection.isList(fieldName)) {
+            List<String> stringList = configurationSection.getStringList(fieldName);
+            return QualityData.readQualityFactoredStringList(stringList).map(list -> list.stream().map(mapper).toList());
+        } else {
+            String value = configurationSection.getString(fieldName);
+            if (value == null) {
+                return QualityData.equalValued(Collections.emptyList());
+            }
+            return QualityData.readQualityFactoredString(value).map(s -> List.of(mapper.apply(s)));
+        }
     }
 
     private static QualityData<RecipeEffectsImpl> getRecipeEffects(ConfigurationSection configurationSection) {
