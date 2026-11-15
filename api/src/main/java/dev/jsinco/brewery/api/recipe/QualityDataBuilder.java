@@ -89,6 +89,14 @@ public class QualityDataBuilder<T, B extends Builder<T>> {
         return this;
     }
 
+    public <U> QualityDataBuilder<T, B> addOptional(@Nullable QualityData<U> qualityData, BiConsumer<B, U> action) {
+        if (qualityData == null) {
+            return this;
+        }
+        elementBuilders.forEach((quality, builder) -> action.accept(builder, qualityData.get(quality)));
+        return this;
+    }
+
     public QualityData<T> build() {
         return elementBuilders.map(Builder::build);
     }

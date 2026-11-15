@@ -61,9 +61,17 @@ public interface RecipeResult<I> {
     boolean glint();
 
     /**
-     * @return The custom model data for the output item
+     * @return The custom model data for the output item, or -1 if no integer custom model data exists
+     * @deprecated Use {@link #customModelDataComponent()} instead. This returns a value only if the
+     * custom model data component is a single integer in the {@code floats} field.
      */
+    @Deprecated
     int customModelData();
+
+    /**
+     * @return The custom model data, or null if no custom model data was specified
+     */
+    @Nullable BrewCustomModelData customModelDataComponent();
 
     /**
      * @return The item model for the item, or null if none is spefied

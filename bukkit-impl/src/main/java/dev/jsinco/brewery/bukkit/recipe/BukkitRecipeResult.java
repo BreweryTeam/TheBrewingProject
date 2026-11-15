@@ -4,6 +4,7 @@ import dev.jsinco.brewery.api.brew.Brew;
 import dev.jsinco.brewery.api.brew.BrewScore;
 import dev.jsinco.brewery.api.brew.BrewingStep;
 import dev.jsinco.brewery.api.ingredient.UncheckedIngredient;
+import dev.jsinco.brewery.api.recipe.BrewCustomModelData;
 import dev.jsinco.brewery.api.recipe.RecipeEffects;
 import dev.jsinco.brewery.api.recipe.RecipeResult;
 import dev.jsinco.brewery.api.util.BreweryKey;
@@ -58,7 +59,7 @@ public class BukkitRecipeResult implements RecipeResult<ItemStack> {
             .recipeEffects(RecipeEffectsImpl.GENERIC)
             .build();
     private final boolean glint;
-    private final int customModelData;
+    private final BrewCustomModelData customModelData;
     private final @Nullable NamespacedKey itemModel;
     private final @Nullable UncheckedIngredientImpl customId;
 
@@ -69,7 +70,7 @@ public class BukkitRecipeResult implements RecipeResult<ItemStack> {
     private final Color color;
     private final boolean appendBrewInfoLore;
 
-    private BukkitRecipeResult(boolean glint, int customModelData, @Nullable NamespacedKey itemModel, RecipeEffectsImpl recipeEffects, String name, List<String> lore, Color color, boolean appendBrewInfoLore, @Nullable BreweryKey customId) {
+    private BukkitRecipeResult(boolean glint, BrewCustomModelData customModelData, @Nullable NamespacedKey itemModel, RecipeEffectsImpl recipeEffects, String name, List<String> lore, Color color, boolean appendBrewInfoLore, @Nullable BreweryKey customId) {
         this.glint = glint;
         this.customModelData = customModelData;
         this.itemModel = itemModel;
@@ -137,8 +138,17 @@ public class BukkitRecipeResult implements RecipeResult<ItemStack> {
         if (glint()) {
             itemStack.setData(DataComponentTypes.ENCHANTMENTS, ItemEnchantments.itemEnchantments().add(Enchantment.MENDING, 1));
         }
-        if (customModelData() > 0) {
-            itemStack.setData(DataComponentTypes.CUSTOM_MODEL_DATA, CustomModelData.customModelData().addFloat(customModelData()).build());
+        if (customModelData != null) {
+            itemStack.setData(DataComponentTypes.CUSTOM_MODEL_DATA, CustomModelData.customModelData()
+                    .addFloats(customModelData.floats())
+                    .addFlags(customModelData.flags())
+                    .addStrings(customModelData.strings())
+                    .addColors(customModelData.colors().stream()
+                            .map(color -> Color.fromRGB(color.getRGB() & 0xFFFFFF))
+                            .toList()
+                    )
+                    .build()
+            );
         }
         if (itemModel() != null) {
             itemStack.setData(DataComponentTypes.ITEM_MODEL, itemModel());
@@ -264,9 +274,13 @@ public class BukkitRecipeResult implements RecipeResult<ItemStack> {
 
     @Override
     public int customModelData() {
-        return customModelData;
+        return customModelData.legacyCustomModelData().orElse(-1);
     }
 
+    @Override
+    public @Nullable BrewCustomModelData customModelDataComponent() {
+        return customModelData;
+    }
     @Override
     public @Nullable Key itemModel() {
         return itemModel;
@@ -300,7 +314,7 @@ public class BukkitRecipeResult implements RecipeResult<ItemStack> {
     public static class Builder implements dev.jsinco.brewery.api.util.Builder<RecipeResult<ItemStack>> {
 
         private boolean glint;
-        private int customModelData;
+        private BrewCustomModelData customModelData;
         private NamespacedKey itemModel;
         private String name;
         private List<String> lore;
@@ -315,7 +329,12 @@ public class BukkitRecipeResult implements RecipeResult<ItemStack> {
         }
 
         public Builder customModelData(int customModelData) {
-            this.customModelData = customModelData;
+            this.customModelData = new BrewCustomModelData(customModelData);
+            return this;
+        }
+
+        public Builder customModelData(BrewCustomModelData customModelDataComponent) {
+            this.customModelData = customModelDataComponent;
             return this;
         }
 
