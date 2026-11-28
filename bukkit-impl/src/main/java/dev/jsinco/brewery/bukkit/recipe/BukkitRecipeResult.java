@@ -81,6 +81,9 @@ public class BukkitRecipeResult implements RecipeResult<ItemStack> {
     private final BrewRarity rarity;
     private final @Nullable NamespacedKey tooltipStyle;
 
+    private final @Nullable Float cooldownSeconds;
+    private final @Nullable NamespacedKey cooldownGroup;
+
     private BukkitRecipeResult(Builder builder) {
         this.glint = builder.glint;
         this.customModelData = builder.customModelData;
@@ -97,6 +100,8 @@ public class BukkitRecipeResult implements RecipeResult<ItemStack> {
         this.consumeParticles = builder.consumeParticles;
         this.rarity = builder.rarity;
         this.tooltipStyle = builder.tooltipStyle;
+        this.cooldownSeconds = builder.cooldownSeconds;
+        this.cooldownGroup = builder.cooldownGroup;
     }
 
     @Override
@@ -188,6 +193,9 @@ public class BukkitRecipeResult implements RecipeResult<ItemStack> {
         }
         if (tooltipStyle != null) {
             itemStack.setData(DataComponentTypes.TOOLTIP_STYLE, tooltipStyle);
+        }
+        if (cooldownSeconds != null) {
+            itemStack.setData(DataComponentTypes.USE_COOLDOWN, UseCooldown.useCooldown(cooldownSeconds).cooldownGroup(cooldownGroup).build());
         }
         recipeEffects().applyTo(itemStack);
         itemStack.setData(DataComponentTypes.POTION_CONTENTS, PotionContents.potionContents()
@@ -381,6 +389,16 @@ public class BukkitRecipeResult implements RecipeResult<ItemStack> {
     }
 
     @Override
+    public @Nullable Float cooldownSeconds() {
+        return cooldownSeconds;
+    }
+
+    @Override
+    public @Nullable Key cooldownGroup() {
+        return cooldownGroup;
+    }
+
+    @Override
     public RecipeEffectsImpl recipeEffects() {
         return recipeEffects;
     }
@@ -407,6 +425,8 @@ public class BukkitRecipeResult implements RecipeResult<ItemStack> {
         private TriState consumeParticles = TriState.NOT_SET;
         private BrewRarity rarity = BrewRarity.COMMON;
         private @Nullable NamespacedKey tooltipStyle;
+        private @Nullable Float cooldownSeconds;
+        private @Nullable NamespacedKey cooldownGroup;
 
         public Builder glint(boolean glint) {
             this.glint = glint;
@@ -518,6 +538,24 @@ public class BukkitRecipeResult implements RecipeResult<ItemStack> {
 
         public Builder rarity(BrewRarity rarity) {
             this.rarity = rarity;
+            return this;
+        }
+
+        public Builder cooldownSeconds(@Nullable Float cooldownSeconds) {
+            this.cooldownSeconds = cooldownSeconds;
+            return this;
+        }
+
+        public Builder cooldownGroup(@Nullable String cooldownGroup) {
+            if (cooldownGroup != null) {
+                NamespacedKey key = NamespacedKey.fromString(cooldownGroup);
+                if (key == null) {
+                    throw new IllegalArgumentException("Illegal namespaced key");
+                }
+                this.cooldownGroup = key;
+            } else {
+                this.cooldownGroup = null;
+            }
             return this;
         }
 
