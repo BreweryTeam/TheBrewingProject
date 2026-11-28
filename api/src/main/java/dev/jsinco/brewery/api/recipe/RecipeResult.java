@@ -4,8 +4,12 @@ import com.google.errorprone.annotations.Immutable;
 import dev.jsinco.brewery.api.brew.Brew;
 import dev.jsinco.brewery.api.brew.BrewScore;
 import dev.jsinco.brewery.api.ingredient.UncheckedIngredient;
+import dev.jsinco.brewery.api.recipe.component.BrewConsumeAnimation;
+import dev.jsinco.brewery.api.recipe.component.BrewCustomModelData;
+import dev.jsinco.brewery.api.util.Tri;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.util.TriState;
 import org.jspecify.annotations.Nullable;
 
 import java.awt.Color;
@@ -39,11 +43,6 @@ public interface RecipeResult<I> {
     RecipeEffects effects();
 
     /**
-     * @return The display name of the output item
-     */
-    Component displayName();
-
-    /**
      * Note that this might be unused for custom items
      *
      * @return The color linked to this brew.
@@ -51,9 +50,25 @@ public interface RecipeResult<I> {
     Color brewColor();
 
     /**
+     * @return The display name of the output item
+     */
+    Component displayName();
+
+    /**
+     * @return The name of the brew in serialized mini message format
+     */
+    String name();
+
+    /**
      * @return The lore specified in the config
      */
     List<Component> staticLore();
+
+    /**
+     *
+     * @return The lore of the brew as defined in the recipe in mini message format.
+     */
+    List<String> lore();
 
     /**
      * @return True if the output item will have glint effect
@@ -74,7 +89,7 @@ public interface RecipeResult<I> {
     @Nullable BrewCustomModelData customModelDataComponent();
 
     /**
-     * @return The item model for the item, or null if none is spefied
+     * @return The item model for the item, or null if none is specified
      */
     @Nullable Key itemModel();
 
@@ -84,15 +99,25 @@ public interface RecipeResult<I> {
     @Nullable UncheckedIngredient itemOutputOverride();
 
     /**
-     * @return The name of the brew in serialized mini message format
+     * @return Time to consume the brew in seconds, or null for default
      */
-    String name();
+    @Nullable Float consumeSeconds();
 
     /**
-     *
-     * @return The lore of the brew as defined in the recipe in mini message format.
+     * @return The animation type to play when consuming the brew, or null for default
      */
-    List<String> lore();
+    @Nullable BrewConsumeAnimation consumeAnimation();
+
+    /**
+     * The sound the brew makes when the player is consuming it.
+     * @return the consume sound, empty for no sound, or unset for default sound
+     */
+    @Nullable Tri<? extends Key> consumeSound();
+
+    /**
+     * @return Whether the brew makes particles when consuming, or {@link TriState#NOT_SET} for default
+     */
+    TriState consumeParticles();
 
     /**
      * @return The recipe effects of the recipe result

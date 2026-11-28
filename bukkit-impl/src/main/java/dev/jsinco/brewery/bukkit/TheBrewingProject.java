@@ -66,6 +66,7 @@ import dev.jsinco.brewery.bukkit.structure.serializer.StructureTypeSerializer;
 import dev.jsinco.brewery.bukkit.structure.serializer.Vector3iSerializer;
 import dev.jsinco.brewery.bukkit.util.BukkitIngredientUtil;
 import dev.jsinco.brewery.bukkit.util.EventUtil;
+import dev.jsinco.brewery.bukkit.util.Version;
 import dev.jsinco.brewery.bukkit.util.color.ResourcePackColors;
 import dev.jsinco.brewery.configuration.Config;
 import dev.jsinco.brewery.configuration.DrunkenModifierSection;
@@ -141,6 +142,7 @@ import java.util.stream.Stream;
 public class TheBrewingProject extends JavaPlugin implements TheBrewingProjectApi {
 
     private static TheBrewingProject instance;
+    private Version serverVersion;
     private StructureRegistry structureRegistry;
     private PlacedStructureRegistryImpl placedStructureRegistry;
     private RecipeRegistryImpl<ItemStack> recipeRegistry;
@@ -179,6 +181,10 @@ public class TheBrewingProject extends JavaPlugin implements TheBrewingProjectAp
         return TheBrewingProject.instance;
     }
 
+    public Version getServerVersion() {
+        return serverVersion;
+    }
+
     public void initialize() {
         this.translator = new BreweryTranslator(new File(this.getDataFolder(), "locale"));
         DrunkenModifierSection.load(this.getDataFolder(), serializers());
@@ -196,6 +202,9 @@ public class TheBrewingProject extends JavaPlugin implements TheBrewingProjectAp
     @Override
     public void onLoad() {
         instance = this;
+        String bukkitVersion = Bukkit.getServer().getBukkitVersion();
+        this.serverVersion = Version.parse(bukkitVersion)
+                .orElseThrow(() -> new IllegalStateException("Unsupported server version " + bukkitVersion));
         this.hotLoaded = !Bukkit.getWorlds().isEmpty(); // Highly scientific hot-load detection™
         saveResources();
         if (!new File(getDataFolder(), "recipes.yml").exists() && !new File(getDataFolder(), "recipes").exists()) {
