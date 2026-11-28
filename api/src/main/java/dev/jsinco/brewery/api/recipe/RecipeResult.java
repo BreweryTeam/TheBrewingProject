@@ -132,6 +132,17 @@ public interface RecipeResult<I> {
     @Nullable Key tooltipStyle();
 
     /**
+     * @return Cooldown after consuming the brew in seconds
+     */
+    @Nullable Float cooldownSeconds();
+
+    /**
+     * @return Identifier of the brew's cooldown group, all items with the same cooldown group share cooldowns,
+     * does nothing if {@link #cooldownSeconds()} is null
+     */
+    @Nullable Key cooldownGroup();
+
+    /**
      * @return The recipe effects of the recipe result
      */
     RecipeEffects recipeEffects();

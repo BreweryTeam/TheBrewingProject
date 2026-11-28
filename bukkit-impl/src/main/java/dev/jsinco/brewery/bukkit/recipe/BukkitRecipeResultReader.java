@@ -72,6 +72,12 @@ public class BukkitRecipeResultReader implements RecipeResultReader<ItemStack> {
                 BukkitRecipeResult.Builder::rarity
         );
         qualityDataBuilder.addOptionalString(configurationSection.getString("potion-attributes.tooltip-style"), BukkitRecipeResult.Builder::tooltipStyle);
+        qualityDataBuilder.addOptional(
+                configurationSection.getString("potion-attributes.cooldown-seconds"),
+                Float::parseFloat,
+                BukkitRecipeResult.Builder::cooldownSeconds
+        );
+        qualityDataBuilder.addOptionalString(configurationSection.getString("potion-attributes.cooldown-group"), BukkitRecipeResult.Builder::cooldownGroup);
         qualityDataBuilder.add(getRecipeEffects(configurationSection), BukkitRecipeResult.Builder::recipeEffects);
         return qualityDataBuilder.build();
     }

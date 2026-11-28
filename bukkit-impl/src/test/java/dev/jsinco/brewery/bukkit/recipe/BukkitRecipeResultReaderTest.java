@@ -689,6 +689,88 @@ class BukkitRecipeResultReaderTest {
         );
     }
 
+    @Test
+    void readRecipeResults_cooldown_singleValue() throws IOException {
+        ConfigurationSection section = createConfig("""
+            potion-attributes:
+              name: "Test"
+              color: "BLUE"
+              cooldown-seconds: "20"
+        """);
+        QualityData<RecipeResult<ItemStack>> result = new BukkitRecipeResultReader().readRecipeResults(section);
+        for (BrewQuality q : BrewQuality.values()) {
+            assertEquals(20f, result.get(q).cooldownSeconds());
+        }
+    }
+
+    @Test
+    void readRecipeResults_cooldown_qualityFactored() throws IOException {
+        ConfigurationSection section = createConfig("""
+            potion-attributes:
+              name: "Test"
+              color: "BLUE"
+              cooldown-seconds: "20/15/10"
+        """);
+        QualityData<RecipeResult<ItemStack>> result = new BukkitRecipeResultReader().readRecipeResults(section);
+        assertEquals(20f, result.get(BrewQuality.BAD).cooldownSeconds());
+        assertEquals(15f, result.get(BrewQuality.GOOD).cooldownSeconds());
+        assertEquals(10f, result.get(BrewQuality.EXCELLENT).cooldownSeconds());
+    }
+
+    @Test
+    void readRecipeResults_cooldown_omitted() throws IOException {
+        ConfigurationSection section = createConfig("""
+            potion-attributes:
+              name: "Test"
+              color: "BLUE"
+            """);
+        QualityData<RecipeResult<ItemStack>> result = new BukkitRecipeResultReader().readRecipeResults(section);
+        for (BrewQuality q : BrewQuality.values()) {
+            assertNull(result.get(q).cooldownSeconds());
+        }
+    }
+
+    @Test
+    void readRecipeResults_cooldownGroup_singleValue() throws IOException {
+        ConfigurationSection section = createConfig("""
+            potion-attributes:
+              name: "Test"
+              color: "BLUE"
+              cooldown-group: "custom:special_brews"
+        """);
+        QualityData<RecipeResult<ItemStack>> result = new BukkitRecipeResultReader().readRecipeResults(section);
+        for (BrewQuality q : BrewQuality.values()) {
+            assertEquals(NamespacedKey.fromString("custom:special_brews"), result.get(q).cooldownGroup());
+        }
+    }
+
+    @Test
+    void readRecipeResults_cooldownGroup_qualityFactored() throws IOException {
+        ConfigurationSection section = createConfig("""
+            potion-attributes:
+              name: "Test"
+              color: "BLUE"
+              cooldown-group: "custom:bad/custom:good/custom:excellent"
+        """);
+        QualityData<RecipeResult<ItemStack>> result = new BukkitRecipeResultReader().readRecipeResults(section);
+        assertEquals(NamespacedKey.fromString("custom:bad"), result.get(BrewQuality.BAD).cooldownGroup());
+        assertEquals(NamespacedKey.fromString("custom:good"), result.get(BrewQuality.GOOD).cooldownGroup());
+        assertEquals(NamespacedKey.fromString("custom:excellent"), result.get(BrewQuality.EXCELLENT).cooldownGroup());
+    }
+
+    @Test
+    void readRecipeResults_cooldownGroup_omitted() throws IOException {
+        ConfigurationSection section = createConfig("""
+            potion-attributes:
+              name: "Test"
+              color: "BLUE"
+            """);
+        QualityData<RecipeResult<ItemStack>> result = new BukkitRecipeResultReader().readRecipeResults(section);
+        for (BrewQuality q : BrewQuality.values()) {
+            assertNull(result.get(q).cooldownGroup());
+        }
+    }
+
     private static ConfigurationSection createConfig(String yaml) throws IOException {
         File tempFile = File.createTempFile("test", ".yml");
         tempFile.deleteOnExit();
