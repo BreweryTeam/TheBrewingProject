@@ -67,6 +67,21 @@ public class BukkitRecipeResultReader implements RecipeResultReader<ItemStack> {
                 BukkitRecipeResult.Builder::consumeParticles
         );
         qualityDataBuilder.addOptional(
+                configurationSection.getString("potion-attributes.can-sprint"),
+                s -> Boolean.parseBoolean(s) ? TriState.TRUE : TriState.FALSE,
+                BukkitRecipeResult.Builder::canSprint
+        );
+        qualityDataBuilder.addOptional(
+                configurationSection.getString("potion-attributes.speed-multiplier"),
+                Float::parseFloat,
+                BukkitRecipeResult.Builder::speedMultiplier
+        );
+        qualityDataBuilder.addOptional(
+                configurationSection.getString("potion-attributes.interact-vibrations"),
+                s -> Boolean.parseBoolean(s) ? TriState.TRUE : TriState.FALSE,
+                BukkitRecipeResult.Builder::interactVibrations
+        );
+        qualityDataBuilder.addOptional(
                 configurationSection.getString("potion-attributes.rarity"),
                 BrewRarity::valueOf,
                 BukkitRecipeResult.Builder::rarity
