@@ -602,6 +602,93 @@ class BukkitRecipeResultReaderTest {
         );
     }
 
+    @Test
+    void readRecipeResults_tooltipStyle_defaultIsNull() throws IOException {
+        ConfigurationSection section = createConfig("""
+            potion-attributes:
+              name: "Test Brew"
+              color: "BLUE"
+            """);
+
+        QualityData<RecipeResult<ItemStack>> result = new BukkitRecipeResultReader().readRecipeResults(section);
+
+        for (BrewQuality quality : BrewQuality.values()) {
+            assertNull(result.get(quality).tooltipStyle());
+        }
+    }
+
+    @Test
+    void readRecipeResults_tooltipStyle_supportedValues() throws IOException {
+        ConfigurationSection section = createConfig("""
+            potion-attributes:
+              name: "Test Brew"
+              color: "BLUE"
+              tooltip-style: "custom:bad"
+            """);
+
+        QualityData<RecipeResult<ItemStack>> result = new BukkitRecipeResultReader().readRecipeResults(section);
+
+        for (BrewQuality quality : BrewQuality.values()) {
+            assertEquals(NamespacedKey.fromString("custom:bad"), result.get(quality).tooltipStyle());
+        }
+
+        section = createConfig("""
+            potion-attributes:
+              name: "Test Brew"
+              color: "BLUE"
+              tooltip-style: "custom:good"
+            """);
+
+        result = new BukkitRecipeResultReader().readRecipeResults(section);
+
+        for (BrewQuality quality : BrewQuality.values()) {
+            assertEquals(NamespacedKey.fromString("custom:good"), result.get(quality).tooltipStyle());
+        }
+
+        section = createConfig("""
+            potion-attributes:
+              name: "Test Brew"
+              color: "BLUE"
+              tooltip-style: "custom:excellent"
+            """);
+
+        result = new BukkitRecipeResultReader().readRecipeResults(section);
+
+        for (BrewQuality quality : BrewQuality.values()) {
+            assertEquals(NamespacedKey.fromString("custom:excellent"), result.get(quality).tooltipStyle());
+        }
+    }
+
+    @Test
+    void readRecipeResults_tooltipStyle_qualityFactoredValues() throws IOException {
+        ConfigurationSection section = createConfig("""
+            potion-attributes:
+              name: "Test Brew"
+              color: "BLUE"
+              tooltip-style: "custom:bad/custom:good/custom:excellent"
+            """);
+
+        QualityData<RecipeResult<ItemStack>> result = new BukkitRecipeResultReader().readRecipeResults(section);
+
+        assertEquals(NamespacedKey.fromString("custom:bad"), result.get(BrewQuality.BAD).tooltipStyle());
+        assertEquals(NamespacedKey.fromString("custom:good"), result.get(BrewQuality.GOOD).tooltipStyle());
+        assertEquals(NamespacedKey.fromString("custom:excellent"), result.get(BrewQuality.EXCELLENT).tooltipStyle());
+    }
+
+    @Test
+    void readRecipeResults_tooltipStyle_rejectsInvalidValue() throws IOException {
+        ConfigurationSection section = createConfig("""
+            potion-attributes:
+              name: "Test Brew"
+              color: "BLUE"
+              tooltip-style: "INVALID"
+            """);
+
+        assertThrows(IllegalArgumentException.class, () ->
+                new BukkitRecipeResultReader().readRecipeResults(section)
+        );
+    }
+
     private static ConfigurationSection createConfig(String yaml) throws IOException {
         File tempFile = File.createTempFile("test", ".yml");
         tempFile.deleteOnExit();
