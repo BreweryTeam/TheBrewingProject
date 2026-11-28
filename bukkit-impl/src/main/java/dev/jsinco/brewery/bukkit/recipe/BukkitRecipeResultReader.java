@@ -5,13 +5,15 @@ import dev.jsinco.brewery.api.effect.modifier.DrunkenModifier;
 import dev.jsinco.brewery.api.event.EventData;
 import dev.jsinco.brewery.api.moment.Interval;
 import dev.jsinco.brewery.api.moment.Moment;
-import dev.jsinco.brewery.api.recipe.BrewCustomModelData;
+import dev.jsinco.brewery.api.recipe.component.BrewConsumeAnimation;
+import dev.jsinco.brewery.api.recipe.component.BrewCustomModelData;
 import dev.jsinco.brewery.api.recipe.QualityData;
 import dev.jsinco.brewery.api.recipe.QualityDataBuilder;
 import dev.jsinco.brewery.api.recipe.RecipeResult;
 import dev.jsinco.brewery.bukkit.util.color.ColorUtil;
 import dev.jsinco.brewery.configuration.DrunkenModifierSection;
 import dev.jsinco.brewery.recipes.RecipeResultReader;
+import net.kyori.adventure.util.TriState;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
 import org.bukkit.inventory.ItemStack;
@@ -47,6 +49,22 @@ public class BukkitRecipeResultReader implements RecipeResultReader<ItemStack> {
                 BukkitRecipeResult.Builder::appendBrewInfoLore
         );
         qualityDataBuilder.addOptionalString(configurationSection.getString("potion-attributes.custom-id"), BukkitRecipeResult.Builder::customId);
+        qualityDataBuilder.addOptional(
+                configurationSection.getString("potion-attributes.consume-seconds"),
+                Float::parseFloat,
+                BukkitRecipeResult.Builder::consumeSeconds
+        );
+        qualityDataBuilder.addOptional(
+                configurationSection.getString("potion-attributes.consume-animation"),
+                BrewConsumeAnimation::valueOf,
+                BukkitRecipeResult.Builder::consumeAnimation
+        );
+        qualityDataBuilder.addOptionalString(configurationSection.getString("potion-attributes.consume-sound"), BukkitRecipeResult.Builder::consumeSound);
+        qualityDataBuilder.addOptional(
+                configurationSection.getString("potion-attributes.consume-particles"),
+                s -> Boolean.parseBoolean(s) ? TriState.TRUE : TriState.FALSE,
+                BukkitRecipeResult.Builder::consumeParticles
+        );
         qualityDataBuilder.add(getRecipeEffects(configurationSection), BukkitRecipeResult.Builder::recipeEffects);
         return qualityDataBuilder.build();
     }

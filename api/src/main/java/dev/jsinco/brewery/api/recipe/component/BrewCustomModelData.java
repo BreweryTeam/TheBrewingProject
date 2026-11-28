@@ -1,4 +1,4 @@
-package dev.jsinco.brewery.api.recipe;
+package dev.jsinco.brewery.api.recipe.component;
 
 import java.util.Collections;
 import java.util.List;
