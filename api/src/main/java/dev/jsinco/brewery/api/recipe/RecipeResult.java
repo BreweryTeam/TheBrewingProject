@@ -127,6 +127,11 @@ public interface RecipeResult<I> {
     BrewRarity rarity();
 
     /**
+     * @return The brew's tooltip style
+     */
+    @Nullable Key tooltipStyle();
+
+    /**
      * @return The recipe effects of the recipe result
      */
     RecipeEffects recipeEffects();

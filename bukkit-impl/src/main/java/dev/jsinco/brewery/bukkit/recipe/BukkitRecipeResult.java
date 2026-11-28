@@ -79,6 +79,7 @@ public class BukkitRecipeResult implements RecipeResult<ItemStack> {
     private final TriState consumeParticles;
 
     private final BrewRarity rarity;
+    private final @Nullable NamespacedKey tooltipStyle;
 
     private BukkitRecipeResult(Builder builder) {
         this.glint = builder.glint;
@@ -95,6 +96,7 @@ public class BukkitRecipeResult implements RecipeResult<ItemStack> {
         this.consumeSound = builder.consumeSound;
         this.consumeParticles = builder.consumeParticles;
         this.rarity = builder.rarity;
+        this.tooltipStyle = builder.tooltipStyle;
     }
 
     @Override
@@ -183,6 +185,9 @@ public class BukkitRecipeResult implements RecipeResult<ItemStack> {
             case UNCOMMON -> itemStack.setData(DataComponentTypes.RARITY, ItemRarity.UNCOMMON);
             case RARE -> itemStack.setData(DataComponentTypes.RARITY, ItemRarity.RARE);
             case EPIC -> itemStack.setData(DataComponentTypes.RARITY, ItemRarity.EPIC);
+        }
+        if (tooltipStyle != null) {
+            itemStack.setData(DataComponentTypes.TOOLTIP_STYLE, tooltipStyle);
         }
         recipeEffects().applyTo(itemStack);
         itemStack.setData(DataComponentTypes.POTION_CONTENTS, PotionContents.potionContents()
@@ -371,6 +376,11 @@ public class BukkitRecipeResult implements RecipeResult<ItemStack> {
     }
 
     @Override
+    public @Nullable Key tooltipStyle() {
+        return tooltipStyle;
+    }
+
+    @Override
     public RecipeEffectsImpl recipeEffects() {
         return recipeEffects;
     }
@@ -396,6 +406,7 @@ public class BukkitRecipeResult implements RecipeResult<ItemStack> {
         private Tri<NamespacedKey> consumeSound = Tri.unset();
         private TriState consumeParticles = TriState.NOT_SET;
         private BrewRarity rarity = BrewRarity.COMMON;
+        private @Nullable NamespacedKey tooltipStyle;
 
         public Builder glint(boolean glint) {
             this.glint = glint;
@@ -414,10 +425,13 @@ public class BukkitRecipeResult implements RecipeResult<ItemStack> {
 
         public Builder itemModel(@Nullable String itemModel) {
             if (itemModel != null) {
-                this.itemModel = NamespacedKey.fromString(itemModel);
-                if (this.itemModel == null) {
+                NamespacedKey key = NamespacedKey.fromString(itemModel);
+                if (key == null) {
                     throw new IllegalArgumentException("Illegal namespaced key");
                 }
+                this.itemModel = key;
+            } else {
+                this.itemModel = null;
             }
             return this;
         }
@@ -472,7 +486,10 @@ public class BukkitRecipeResult implements RecipeResult<ItemStack> {
                 this.consumeSound = Tri.empty();
                 return this;
             }
-            NamespacedKey soundKey = Objects.requireNonNull(NamespacedKey.fromString(consumeSound));
+            NamespacedKey soundKey = NamespacedKey.fromString(consumeSound);
+            if (soundKey == null) {
+                throw new IllegalArgumentException("Illegal namespaced key");
+            }
             if (soundKey.equals(DataComponentUtil.EMPTY_SOUND)) {
                 this.consumeSound = Tri.empty();
                 return this;
@@ -483,6 +500,19 @@ public class BukkitRecipeResult implements RecipeResult<ItemStack> {
 
         public Builder consumeParticles(TriState consumeParticles) {
             this.consumeParticles = consumeParticles;
+            return this;
+        }
+
+        public Builder tooltipStyle(@Nullable String tooltipStyle) {
+            if (tooltipStyle != null) {
+                NamespacedKey key = NamespacedKey.fromString(tooltipStyle);
+                if (key == null) {
+                    throw new IllegalArgumentException("Illegal namespaced key");
+                }
+                this.tooltipStyle = key;
+            } else {
+                this.tooltipStyle = null;
+            }
             return this;
         }
 

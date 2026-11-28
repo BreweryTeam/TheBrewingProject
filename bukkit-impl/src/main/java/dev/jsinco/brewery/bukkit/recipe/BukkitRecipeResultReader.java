@@ -78,6 +78,7 @@ public class BukkitRecipeResultReader implements RecipeResultReader<ItemStack> {
                 BrewRarity::valueOf,
                 BukkitRecipeResult.Builder::rarity
         );
+        qualityDataBuilder.addOptionalString(configurationSection.getString("potion-attributes.tooltip-style"), BukkitRecipeResult.Builder::tooltipStyle);
         qualityDataBuilder.add(getRecipeEffects(configurationSection, context), BukkitRecipeResult.Builder::recipeEffects);
         return qualityDataBuilder.build();
     }
