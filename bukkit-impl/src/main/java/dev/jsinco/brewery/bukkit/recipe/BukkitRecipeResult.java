@@ -8,6 +8,7 @@ import dev.jsinco.brewery.api.recipe.component.BrewConsumeAnimation;
 import dev.jsinco.brewery.api.recipe.component.BrewCustomModelData;
 import dev.jsinco.brewery.api.recipe.RecipeEffects;
 import dev.jsinco.brewery.api.recipe.RecipeResult;
+import dev.jsinco.brewery.api.recipe.component.BrewRarity;
 import dev.jsinco.brewery.api.util.BreweryKey;
 import dev.jsinco.brewery.api.util.Logger;
 import dev.jsinco.brewery.api.util.Tri;
@@ -41,6 +42,7 @@ import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.enchantments.Enchantment;
+import org.bukkit.inventory.ItemRarity;
 import org.bukkit.inventory.ItemStack;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -76,6 +78,8 @@ public class BukkitRecipeResult implements RecipeResult<ItemStack> {
     private final Tri<NamespacedKey> consumeSound;
     private final TriState consumeParticles;
 
+    private final BrewRarity rarity;
+
     private BukkitRecipeResult(Builder builder) {
         this.glint = builder.glint;
         this.customModelData = builder.customModelData;
@@ -90,6 +94,7 @@ public class BukkitRecipeResult implements RecipeResult<ItemStack> {
         this.consumeAnimation = builder.consumeAnimation;
         this.consumeSound = builder.consumeSound;
         this.consumeParticles = builder.consumeParticles;
+        this.rarity = builder.rarity;
     }
 
     @Override
@@ -174,6 +179,11 @@ public class BukkitRecipeResult implements RecipeResult<ItemStack> {
             itemStack.setData(DataComponentTypes.ITEM_MODEL, itemModel());
         }
         applyConsumable(itemStack);
+        switch (rarity) {
+            case UNCOMMON -> itemStack.setData(DataComponentTypes.RARITY, ItemRarity.UNCOMMON);
+            case RARE -> itemStack.setData(DataComponentTypes.RARITY, ItemRarity.RARE);
+            case EPIC -> itemStack.setData(DataComponentTypes.RARITY, ItemRarity.EPIC);
+        }
         recipeEffects().applyTo(itemStack);
         itemStack.setData(DataComponentTypes.POTION_CONTENTS, PotionContents.potionContents()
                 .customColor(color)
@@ -356,6 +366,11 @@ public class BukkitRecipeResult implements RecipeResult<ItemStack> {
     }
 
     @Override
+    public BrewRarity rarity() {
+        return rarity;
+    }
+
+    @Override
     public RecipeEffectsImpl recipeEffects() {
         return recipeEffects;
     }
@@ -380,6 +395,7 @@ public class BukkitRecipeResult implements RecipeResult<ItemStack> {
         private @Nullable BrewConsumeAnimation consumeAnimation;
         private Tri<NamespacedKey> consumeSound = Tri.unset();
         private TriState consumeParticles = TriState.NOT_SET;
+        private BrewRarity rarity = BrewRarity.COMMON;
 
         public Builder glint(boolean glint) {
             this.glint = glint;
@@ -467,6 +483,11 @@ public class BukkitRecipeResult implements RecipeResult<ItemStack> {
 
         public Builder consumeParticles(TriState consumeParticles) {
             this.consumeParticles = consumeParticles;
+            return this;
+        }
+
+        public Builder rarity(BrewRarity rarity) {
+            this.rarity = rarity;
             return this;
         }
 

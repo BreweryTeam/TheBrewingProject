@@ -3,6 +3,7 @@ package dev.jsinco.brewery.bukkit.recipe;
 import dev.jsinco.brewery.api.brew.BrewQuality;
 import dev.jsinco.brewery.api.recipe.component.BrewConsumeAnimation;
 import dev.jsinco.brewery.api.recipe.component.BrewCustomModelData;
+import dev.jsinco.brewery.api.recipe.component.BrewRarity;
 import dev.jsinco.brewery.api.recipe.QualityData;
 import dev.jsinco.brewery.api.recipe.RecipeResult;
 import dev.jsinco.brewery.api.util.Tri;
@@ -485,6 +486,120 @@ class BukkitRecipeResultReaderTest {
         for (BrewQuality q : BrewQuality.values()) {
             assertEquals(TriState.NOT_SET, result.get(q).consumeParticles());
         }
+    }
+
+    @Test
+    void readRecipeResults_rarity_defaultIsCommon() throws IOException {
+        ConfigurationSection section = createConfig("""
+            potion-attributes:
+              name: "Test Brew"
+              color: "BLUE"
+            """);
+
+        QualityData<RecipeResult<ItemStack>> result = new BukkitRecipeResultReader().readRecipeResults(section);
+
+        for (BrewQuality quality : BrewQuality.values()) {
+            assertEquals(BrewRarity.COMMON, result.get(quality).rarity());
+        }
+    }
+
+    @Test
+    void readRecipeResults_rarity_supportedValues() throws IOException {
+        ConfigurationSection section = createConfig("""
+            potion-attributes:
+              name: "Test Brew"
+              color: "BLUE"
+              rarity: "COMMON"
+            """);
+
+        QualityData<RecipeResult<ItemStack>> result = new BukkitRecipeResultReader().readRecipeResults(section);
+
+        for (BrewQuality quality : BrewQuality.values()) {
+            assertEquals(BrewRarity.COMMON, result.get(quality).rarity());
+        }
+
+        section = createConfig("""
+            potion-attributes:
+              name: "Test Brew"
+              color: "BLUE"
+              rarity: "UNCOMMON"
+            """);
+
+        result = new BukkitRecipeResultReader().readRecipeResults(section);
+
+        for (BrewQuality quality : BrewQuality.values()) {
+            assertEquals(BrewRarity.UNCOMMON, result.get(quality).rarity());
+        }
+
+        section = createConfig("""
+            potion-attributes:
+              name: "Test Brew"
+              color: "BLUE"
+              rarity: "RARE"
+            """);
+
+        result = new BukkitRecipeResultReader().readRecipeResults(section);
+
+        for (BrewQuality quality : BrewQuality.values()) {
+            assertEquals(BrewRarity.RARE, result.get(quality).rarity());
+        }
+
+        section = createConfig("""
+            potion-attributes:
+              name: "Test Brew"
+              color: "BLUE"
+              rarity: "EPIC"
+            """);
+
+        result = new BukkitRecipeResultReader().readRecipeResults(section);
+
+        for (BrewQuality quality : BrewQuality.values()) {
+            assertEquals(BrewRarity.EPIC, result.get(quality).rarity());
+        }
+    }
+
+    @Test
+    void readRecipeResults_rarity_qualityFactoredValues() throws IOException {
+        ConfigurationSection section = createConfig("""
+            potion-attributes:
+              name: "Test Brew"
+              color: "BLUE"
+              rarity: "COMMON/UNCOMMON/RARE"
+            """);
+
+        QualityData<RecipeResult<ItemStack>> result = new BukkitRecipeResultReader().readRecipeResults(section);
+
+        assertEquals(BrewRarity.COMMON, result.get(BrewQuality.BAD).rarity());
+        assertEquals(BrewRarity.UNCOMMON, result.get(BrewQuality.GOOD).rarity());
+        assertEquals(BrewRarity.RARE, result.get(BrewQuality.EXCELLENT).rarity());
+    }
+
+    @Test
+    void readRecipeResults_rarity_rejectsInvalidValue() throws IOException {
+        ConfigurationSection section = createConfig("""
+            potion-attributes:
+              name: "Test Brew"
+              color: "BLUE"
+              rarity: "INVALID"
+            """);
+
+        assertThrows(IllegalArgumentException.class, () ->
+                new BukkitRecipeResultReader().readRecipeResults(section)
+        );
+    }
+
+    @Test
+    void readRecipeResults_rarity_rejectsInvalidQualityFactoredValue() throws IOException {
+        ConfigurationSection section = createConfig("""
+            potion-attributes:
+              name: "Test Brew"
+              color: "BLUE"
+              rarity: "COMMON/INVALID/RARE"
+            """);
+
+        assertThrows(IllegalArgumentException.class, () ->
+                new BukkitRecipeResultReader().readRecipeResults(section)
+        );
     }
 
     private static ConfigurationSection createConfig(String yaml) throws IOException {
