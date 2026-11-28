@@ -25,6 +25,7 @@ import dev.jsinco.brewery.configuration.Config;
 import dev.jsinco.brewery.configuration.DrunkenModifierSection;
 import dev.jsinco.brewery.effect.DrunkStateImpl;
 import dev.jsinco.brewery.util.BrewUtil;
+import dev.jsinco.brewery.util.ClassUtil;
 import dev.jsinco.brewery.util.MessageUtil;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.*;
@@ -78,6 +79,10 @@ public class BukkitRecipeResult implements RecipeResult<ItemStack> {
     private final Tri<NamespacedKey> consumeSound;
     private final TriState consumeParticles;
 
+    private final TriState canSprint;
+    private final @Nullable Float speedMultiplier;
+    private final TriState interactVibrations;
+
     private final BrewRarity rarity;
     private final @Nullable NamespacedKey tooltipStyle;
 
@@ -98,6 +103,9 @@ public class BukkitRecipeResult implements RecipeResult<ItemStack> {
         this.consumeAnimation = builder.consumeAnimation;
         this.consumeSound = builder.consumeSound;
         this.consumeParticles = builder.consumeParticles;
+        this.canSprint = builder.canSprint;
+        this.speedMultiplier = builder.speedMultiplier;
+        this.interactVibrations = builder.interactVibrations;
         this.rarity = builder.rarity;
         this.tooltipStyle = builder.tooltipStyle;
         this.cooldownSeconds = builder.cooldownSeconds;
@@ -186,6 +194,7 @@ public class BukkitRecipeResult implements RecipeResult<ItemStack> {
             itemStack.setData(DataComponentTypes.ITEM_MODEL, itemModel());
         }
         applyConsumable(itemStack);
+        applyUseEffects(itemStack);
         switch (rarity) {
             case UNCOMMON -> itemStack.setData(DataComponentTypes.RARITY, ItemRarity.UNCOMMON);
             case RARE -> itemStack.setData(DataComponentTypes.RARITY, ItemRarity.RARE);
@@ -223,6 +232,31 @@ public class BukkitRecipeResult implements RecipeResult<ItemStack> {
         Consumable consumable = builder.build();
         if (!consumable.equals(existing)) {
             itemStack.setData(DataComponentTypes.CONSUMABLE, consumable);
+        }
+    }
+
+    private void applyUseEffects(ItemStack itemStack) {
+        if (ClassUtil.exists("io.papermc.paper.datacomponent.item.UseEffects")) {
+            UseEffects existing = itemStack.getData(DataComponentTypes.USE_EFFECTS);
+            UseEffects.Builder builder = existing != null
+                    ? UseEffects.useEffects()
+                            .canSprint(existing.canSprint())
+                            .speedMultiplier(existing.speedMultiplier())
+                            .interactVibrations(existing.interactVibrations())
+                    : UseEffects.useEffects();
+            if (canSprint != TriState.NOT_SET) {
+                builder.canSprint(canSprint.toBooleanOrElse(false));
+            }
+            if (speedMultiplier != null) {
+                builder.speedMultiplier(speedMultiplier);
+            }
+            if (interactVibrations != TriState.NOT_SET) {
+                builder.interactVibrations(interactVibrations.toBooleanOrElse(false));
+            }
+            UseEffects useEffects = builder.build();
+            if (!useEffects.equals(existing)) {
+                itemStack.setData(DataComponentTypes.USE_EFFECTS, useEffects);
+            }
         }
     }
 
@@ -379,6 +413,21 @@ public class BukkitRecipeResult implements RecipeResult<ItemStack> {
     }
 
     @Override
+    public TriState canSprint() {
+        return canSprint;
+    }
+
+    @Override
+    public @Nullable Float speedMultiplier() {
+        return speedMultiplier;
+    }
+
+    @Override
+    public TriState interactVibrations() {
+        return interactVibrations;
+    }
+
+    @Override
     public BrewRarity rarity() {
         return rarity;
     }
@@ -423,6 +472,9 @@ public class BukkitRecipeResult implements RecipeResult<ItemStack> {
         private @Nullable BrewConsumeAnimation consumeAnimation;
         private Tri<NamespacedKey> consumeSound = Tri.unset();
         private TriState consumeParticles = TriState.NOT_SET;
+        private TriState canSprint = TriState.NOT_SET;
+        private @Nullable Float speedMultiplier;
+        private TriState interactVibrations = TriState.NOT_SET;
         private BrewRarity rarity = BrewRarity.COMMON;
         private @Nullable NamespacedKey tooltipStyle;
         private @Nullable Float cooldownSeconds;
@@ -520,6 +572,21 @@ public class BukkitRecipeResult implements RecipeResult<ItemStack> {
 
         public Builder consumeParticles(TriState consumeParticles) {
             this.consumeParticles = consumeParticles;
+            return this;
+        }
+
+        public Builder canSprint(TriState canSprint) {
+            this.canSprint = canSprint;
+            return this;
+        }
+
+        public Builder speedMultiplier(@Nullable Float speedMultiplier) {
+            this.speedMultiplier = speedMultiplier;
+            return this;
+        }
+
+        public Builder interactVibrations(TriState interactVibrations) {
+            this.interactVibrations = interactVibrations;
             return this;
         }
 

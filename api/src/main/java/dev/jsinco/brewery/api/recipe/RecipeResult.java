@@ -121,6 +121,21 @@ public interface RecipeResult<I> {
     TriState consumeParticles();
 
     /**
+     * @return Whether players can sprint while consuming, or {@link TriState#NOT_SET} for default
+     */
+    TriState canSprint();
+
+    /**
+     * @return Speed multiplier applied to players while consuming, or null for default
+     */
+    @Nullable Float speedMultiplier();
+
+    /**
+     * @return Whether consuming the brew causes sculk vibrations, or {@link TriState#NOT_SET} for default
+     */
+    TriState interactVibrations();
+
+    /**
      * @return The brew's vanilla item rarity, controls default formatting, though some mods may use rarity for
      * custom tooltips or effects
      */
