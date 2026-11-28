@@ -6,6 +6,7 @@ import dev.jsinco.brewery.api.brew.BrewScore;
 import dev.jsinco.brewery.api.ingredient.UncheckedIngredient;
 import dev.jsinco.brewery.api.recipe.component.BrewConsumeAnimation;
 import dev.jsinco.brewery.api.recipe.component.BrewCustomModelData;
+import dev.jsinco.brewery.api.recipe.component.BrewRarity;
 import dev.jsinco.brewery.api.util.Tri;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
@@ -118,6 +119,12 @@ public interface RecipeResult<I> {
      * @return Whether the brew makes particles when consuming, or {@link TriState#NOT_SET} for default
      */
     TriState consumeParticles();
+
+    /**
+     * @return The brew's vanilla item rarity, controls default formatting, though some mods may use rarity for
+     * custom tooltips or effects
+     */
+    BrewRarity rarity();
 
     /**
      * @return The recipe effects of the recipe result

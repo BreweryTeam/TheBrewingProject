@@ -10,6 +10,7 @@ import dev.jsinco.brewery.api.recipe.component.BrewCustomModelData;
 import dev.jsinco.brewery.api.recipe.QualityData;
 import dev.jsinco.brewery.api.recipe.QualityDataBuilder;
 import dev.jsinco.brewery.api.recipe.RecipeResult;
+import dev.jsinco.brewery.api.recipe.component.BrewRarity;
 import dev.jsinco.brewery.api.util.Logger;
 import dev.jsinco.brewery.bukkit.util.color.ColorUtil;
 import dev.jsinco.brewery.configuration.DrunkenModifierSection;
@@ -71,6 +72,11 @@ public class BukkitRecipeResultReader implements RecipeResultReader<ItemStack> {
                 configurationSection.getString("potion-attributes.consume-particles"),
                 s -> Boolean.parseBoolean(s) ? TriState.TRUE : TriState.FALSE,
                 BukkitRecipeResult.Builder::consumeParticles
+        );
+        qualityDataBuilder.addOptional(
+                configurationSection.getString("potion-attributes.rarity"),
+                BrewRarity::valueOf,
+                BukkitRecipeResult.Builder::rarity
         );
         qualityDataBuilder.add(getRecipeEffects(configurationSection, context), BukkitRecipeResult.Builder::recipeEffects);
         return qualityDataBuilder.build();
