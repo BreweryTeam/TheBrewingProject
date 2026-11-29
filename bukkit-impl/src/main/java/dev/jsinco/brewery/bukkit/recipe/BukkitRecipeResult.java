@@ -540,6 +540,9 @@ public class BukkitRecipeResult implements RecipeResult<ItemStack> {
         }
 
         public Builder consumeSeconds(@Nullable Float consumeSeconds) {
+            if (consumeSeconds != null && consumeSeconds < 0.0f) {
+                throw new IllegalArgumentException("Consume seconds must be non-negative but was " + consumeSeconds);
+            }
             this.consumeSeconds = consumeSeconds;
             return this;
         }
@@ -581,6 +584,9 @@ public class BukkitRecipeResult implements RecipeResult<ItemStack> {
         }
 
         public Builder speedMultiplier(@Nullable Float speedMultiplier) {
+            if (speedMultiplier != null && (speedMultiplier < 0.0f || 1.0f < speedMultiplier)) {
+                throw new IllegalArgumentException("Speed multiplier must be between 0.0 and 1.0 but was " + speedMultiplier);
+            }
             this.speedMultiplier = speedMultiplier;
             return this;
         }
@@ -609,6 +615,9 @@ public class BukkitRecipeResult implements RecipeResult<ItemStack> {
         }
 
         public Builder cooldownSeconds(@Nullable Float cooldownSeconds) {
+            if (cooldownSeconds != null && cooldownSeconds < 0.0f) {
+                throw new IllegalArgumentException("Cooldown seconds must be non-negative but was " + cooldownSeconds);
+            }
             this.cooldownSeconds = cooldownSeconds;
             return this;
         }
