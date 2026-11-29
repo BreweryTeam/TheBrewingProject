@@ -394,6 +394,18 @@ class BukkitRecipeResultReaderTest {
     }
 
     @Test
+    void readRecipeResults_consumeSeconds_invalid() throws IOException {
+        ConfigurationSection section = createConfig("""
+            potion-attributes:
+              name: "Test"
+              color: "BLUE"
+              consume-seconds: "-1.0"
+            """);
+        assertThrows(IllegalArgumentException.class, () ->
+                new BukkitRecipeResultReader().readRecipeResults(section));
+    }
+
+    @Test
     void readRecipeResults_consumeSeconds_omitted() throws IOException {
         ConfigurationSection section = createConfig("""
             potion-attributes:
@@ -668,6 +680,18 @@ class BukkitRecipeResultReaderTest {
     }
 
     @Test
+    void readRecipeResults_speedMultiplier_outOfRange() throws IOException {
+        ConfigurationSection section = createConfig("""
+            potion-attributes:
+              name: "Test"
+              color: "BLUE"
+              speed-multiplier: "2.0"
+            """);
+        assertThrows(IllegalArgumentException.class, () ->
+                new BukkitRecipeResultReader().readRecipeResults(section));
+    }
+
+    @Test
     void readRecipeResults_speedMultiplier_invalidValue() throws IOException {
         ConfigurationSection section = createConfig("""
             potion-attributes:
@@ -937,7 +961,7 @@ class BukkitRecipeResultReaderTest {
     }
 
     @Test
-    void readRecipeResults_cooldown_singleValue() throws IOException {
+    void readRecipeResults_cooldownSeconds_singleValue() throws IOException {
         ConfigurationSection section = createConfig("""
             potion-attributes:
               name: "Test"
@@ -951,7 +975,7 @@ class BukkitRecipeResultReaderTest {
     }
 
     @Test
-    void readRecipeResults_cooldown_qualityFactored() throws IOException {
+    void readRecipeResults_cooldownSeconds_qualityFactored() throws IOException {
         ConfigurationSection section = createConfig("""
             potion-attributes:
               name: "Test"
@@ -965,7 +989,7 @@ class BukkitRecipeResultReaderTest {
     }
 
     @Test
-    void readRecipeResults_cooldown_omitted() throws IOException {
+    void readRecipeResults_cooldownSeconds_omitted() throws IOException {
         ConfigurationSection section = createConfig("""
             potion-attributes:
               name: "Test"
@@ -975,6 +999,18 @@ class BukkitRecipeResultReaderTest {
         for (BrewQuality q : BrewQuality.values()) {
             assertNull(result.get(q).cooldownSeconds());
         }
+    }
+
+    @Test
+    void readRecipeResults_cooldownSeconds_invalid() throws IOException {
+        ConfigurationSection section = createConfig("""
+            potion-attributes:
+              name: "Test"
+              color: "BLUE"
+              cooldown-seconds: -1.0
+            """);
+        assertThrows(IllegalArgumentException.class, () ->
+                new BukkitRecipeResultReader().readRecipeResults(section));
     }
 
     @Test
