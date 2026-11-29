@@ -554,7 +554,7 @@ public class BukkitRecipeResult implements RecipeResult<ItemStack> {
                 this.consumeSound = Tri.unset();
                 return this;
             }
-            if (consumeSound.isEmpty()) {
+            if (consumeSound.isEmpty() || "-".equals(consumeSound)) {
                 this.consumeSound = Tri.empty();
                 return this;
             }

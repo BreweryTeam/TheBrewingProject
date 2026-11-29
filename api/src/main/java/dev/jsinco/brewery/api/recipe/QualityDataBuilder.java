@@ -39,7 +39,12 @@ public class QualityDataBuilder<T, B extends Builder<T>> {
             return this;
         }
         QualityData<String> stringQualityData = QualityData.readQualityFactoredString(value);
-        elementBuilders.forEach((quality, builder) -> action.accept(builder, stringQualityData.get(quality)));
+        elementBuilders.forEach((quality, builder) -> {
+            String string = stringQualityData.get(quality);
+            if (!string.isEmpty()) {
+                action.accept(builder, string);
+            }
+        });
         return this;
     }
 
@@ -47,9 +52,13 @@ public class QualityDataBuilder<T, B extends Builder<T>> {
         if (value == null) {
             return this;
         }
-        QualityData<U> uQualityData = QualityData.readQualityFactoredString(value)
-                .map(uMapper);
-        elementBuilders.forEach((quality, builder) -> action.accept(builder, uQualityData.get(quality)));
+        QualityData<String> stringQualityData = QualityData.readQualityFactoredString(value);
+        elementBuilders.forEach((quality, builder) -> {
+            String string = stringQualityData.get(quality);
+            if (!string.isEmpty()) {
+                action.accept(builder, uMapper.apply(string));
+            }
+        });
         return this;
     }
 

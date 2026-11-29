@@ -128,6 +128,89 @@ class BukkitRecipeResultReaderTest {
     }
 
     @Test
+    void readRecipeResults_qualitySpecificValues_emptyString_bad() throws IOException {
+        ConfigurationSection section = createConfig("""
+            potion-attributes:
+              name: "/Good Brew/Excellent Brew"
+              color: "RED"
+            """);
+
+        QualityData<RecipeResult<ItemStack>> result = new BukkitRecipeResultReader().readRecipeResults(section);
+        assertEquals("", result.get(BrewQuality.BAD).name());
+        assertEquals("Good Brew", result.get(BrewQuality.GOOD).name());
+        assertEquals("Excellent Brew", result.get(BrewQuality.EXCELLENT).name());
+    }
+
+    @Test
+    void readRecipeResults_qualitySpecificValues_emptyString_good() throws IOException {
+        ConfigurationSection section = createConfig("""
+            potion-attributes:
+              name: "Bad Brew//Excellent Brew"
+              color: "RED"
+            """);
+
+        QualityData<RecipeResult<ItemStack>> result = new BukkitRecipeResultReader().readRecipeResults(section);
+        assertEquals("Bad Brew", result.get(BrewQuality.BAD).name());
+        assertEquals("", result.get(BrewQuality.GOOD).name());
+        assertEquals("Excellent Brew", result.get(BrewQuality.EXCELLENT).name());
+    }
+
+    @Test
+    void readRecipeResults_qualitySpecificValues_emptyString_excellent() throws IOException {
+        ConfigurationSection section = createConfig("""
+            potion-attributes:
+              name: "Bad Brew/Good Brew/"
+              color: "RED"
+            """);
+
+        QualityData<RecipeResult<ItemStack>> result = new BukkitRecipeResultReader().readRecipeResults(section);
+        assertEquals("Bad Brew", result.get(BrewQuality.BAD).name());
+        assertEquals("Good Brew", result.get(BrewQuality.GOOD).name());
+        assertEquals("", result.get(BrewQuality.EXCELLENT).name());
+    }
+
+    @Test
+    void readRecipeResults_qualitySpecificValues_emptyString_required() throws IOException {
+        ConfigurationSection section = createConfig("""
+            potion-attributes:
+              name: "Sample Brew"
+              color: "RED/GREEN/"
+            """);
+
+        assertThrows(Exception.class, () -> new BukkitRecipeResultReader().readRecipeResults(section));
+    }
+
+    @Test
+    void readRecipeResults_qualitySpecificValues_emptyString_optional() throws IOException {
+        ConfigurationSection section = createConfig("""
+            potion-attributes:
+              name: "Sample Brew"
+              color: "RED"
+              item-model: "//minecraft:excellent"
+            """);
+
+        QualityData<RecipeResult<ItemStack>> result = new BukkitRecipeResultReader().readRecipeResults(section);
+        assertNull(result.get(BrewQuality.BAD).itemModel());
+        assertNull(result.get(BrewQuality.GOOD).itemModel());
+        assertEquals(NamespacedKey.fromString("minecraft:excellent"), result.get(BrewQuality.EXCELLENT).itemModel());
+    }
+
+    @Test
+    void readRecipeResults_qualitySpecificValues_emptyString_optionalTyped() throws IOException {
+        ConfigurationSection section = createConfig("""
+            potion-attributes:
+              name: "Sample Brew"
+              color: "RED"
+              glint: "/true/true"
+            """);
+
+        QualityData<RecipeResult<ItemStack>> result = new BukkitRecipeResultReader().readRecipeResults(section);
+        assertFalse(result.get(BrewQuality.BAD).glint());
+        assertTrue(result.get(BrewQuality.GOOD).glint());
+        assertTrue(result.get(BrewQuality.EXCELLENT).glint());
+    }
+
+    @Test
     void readRecipeResults_noEffectsOrModifiers() throws IOException {
         ConfigurationSection section = createConfig("""
             potion-attributes:
@@ -379,12 +462,12 @@ class BukkitRecipeResultReaderTest {
     }
 
     @Test
-    void readRecipeResults_consumeSound_emptyString() throws IOException {
+    void readRecipeResults_consumeSound_empty() throws IOException {
         ConfigurationSection section = createConfig("""
             potion-attributes:
               name: "Test"
               color: "BLUE"
-              consume-sound: ""
+              consume-sound: "-"
             """);
         QualityData<RecipeResult<ItemStack>> result = new BukkitRecipeResultReader().readRecipeResults(section);
         for (BrewQuality q : BrewQuality.values()) {
