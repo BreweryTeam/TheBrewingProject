@@ -1,4 +1,4 @@
-package dev.jsinco.brewery.bukkit.configuration.serializer;
+package dev.jsinco.brewery.configuration.serializers;
 
 import dev.jsinco.brewery.api.vector.BreweryLocation;
 import eu.okaeri.configs.schema.GenericsDeclaration;

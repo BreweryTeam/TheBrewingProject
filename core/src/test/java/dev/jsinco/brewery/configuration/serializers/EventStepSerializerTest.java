@@ -1,0 +1,79 @@
+package dev.jsinco.brewery.configuration.serializers;
+
+import dev.jsinco.brewery.api.event.EventStep;
+import dev.jsinco.brewery.api.event.EventStepProperty;
+import dev.jsinco.brewery.api.event.step.SendCommand;
+import dev.jsinco.brewery.api.event.step.Teleport;
+import dev.jsinco.brewery.api.vector.BreweryLocation;
+import dev.jsinco.brewery.configuration.DrunkenModifierSection;
+import dev.jsinco.brewery.configuration.BrewerySerdes;
+import eu.okaeri.configs.configurer.InMemoryConfigurer;
+import eu.okaeri.configs.schema.GenericsDeclaration;
+import eu.okaeri.configs.serdes.DeserializationData;
+import eu.okaeri.configs.serdes.ObjectSerializer;
+import eu.okaeri.configs.serdes.SerdesContext;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.Consumer;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class EventStepSerializerTest {
+
+    private static final InMemoryConfigurer configurer = new InMemoryConfigurer();
+    private static final ObjectSerializer<EventStep> serializer = new EventStepSerializer();
+    private static final SerdesContext serdesContext = SerdesContext.of(configurer);
+
+    @BeforeAll
+    public static void setup() throws IOException {
+        configurer.register(BrewerySerdes.SERDES);
+
+        File tempDir = Files.createTempDirectory("TBP_test").toFile();
+        tempDir.deleteOnExit();
+        DrunkenModifierSection.load(tempDir, BrewerySerdes.SERDES);
+    }
+
+    @Test
+    void test() {
+        Map<String, Object> map = new HashMap<>();
+        map.put("command", "ping");
+        map.put("as", "player");
+        map.put("location", "world, 1, 2, 3");
+        EventStep eventStep = deserialize(map);
+
+        assertEquals(2, eventStep.properties().size());
+        assertEvent(eventStep, SendCommand.class, event -> {
+            assertEquals("ping", event.command());
+            assertEquals(SendCommand.CommandSenderType.PLAYER, event.senderType());
+        });
+        assertEvent(eventStep, Teleport.class, event -> {
+            assertEquals(new BreweryLocation.Uncompiled(1, 2, 3, "world"), event.location());
+        });
+    }
+
+    private static EventStep deserialize(Map<String, Object> map) {
+        DeserializationData deserializationData = new DeserializationData(map, configurer, serdesContext);
+        return serializer.deserialize(deserializationData, GenericsDeclaration.of(EventStep.class));
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T extends EventStepProperty> void assertEvent(EventStep eventStep, Class<T> propertyType, Consumer<T> assertions) {
+        boolean found = false;
+        for (EventStepProperty property : eventStep.properties()) {
+            if (propertyType.isAssignableFrom(property.getClass())) {
+                if (!found) {
+                    found = true;
+                    assertions.accept((T) property);
+                } else {
+                    fail("Found duplicate event step property " + propertyType.getSimpleName());
+                }
+            }
+        }
+    }
+}

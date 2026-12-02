@@ -47,6 +47,7 @@ dependencies {
     testImplementation(libs.guava)
     testImplementation(libs.sqlite.jdbc)
     testImplementation(libs.adventure.api)
+    testImplementation(libs.adventure.text.minimessage)
 }
 
 tasks {

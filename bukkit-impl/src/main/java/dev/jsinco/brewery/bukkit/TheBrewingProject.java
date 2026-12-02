@@ -25,7 +25,6 @@ import dev.jsinco.brewery.bukkit.breweries.barrel.BukkitBarrel;
 import dev.jsinco.brewery.bukkit.breweries.distillery.BukkitDistillery;
 import dev.jsinco.brewery.bukkit.command.BreweryCommand;
 import dev.jsinco.brewery.bukkit.command.SketchyCommandInjector;
-import dev.jsinco.brewery.bukkit.configuration.serializer.BreweryLocationSerializer;
 import dev.jsinco.brewery.bukkit.configuration.serializer.ColorSerializer;
 import dev.jsinco.brewery.bukkit.configuration.serializer.IngredientInputSerializer;
 import dev.jsinco.brewery.bukkit.configuration.serializer.IntegrationEventSerializer;
@@ -66,36 +65,12 @@ import dev.jsinco.brewery.bukkit.structure.serializer.Vector3iSerializer;
 import dev.jsinco.brewery.bukkit.util.BukkitIngredientUtil;
 import dev.jsinco.brewery.bukkit.util.EventUtil;
 import dev.jsinco.brewery.bukkit.util.color.ResourcePackColors;
-import dev.jsinco.brewery.configuration.Config;
-import dev.jsinco.brewery.configuration.DrunkenModifierSection;
-import dev.jsinco.brewery.configuration.EventSection;
-import dev.jsinco.brewery.configuration.IngredientsSection;
-import dev.jsinco.brewery.configuration.OkaeriSerdesBuilder;
+import dev.jsinco.brewery.configuration.*;
 import dev.jsinco.brewery.configuration.features.FeatureFlag;
 import dev.jsinco.brewery.configuration.features.FeaturesConfig;
 import dev.jsinco.brewery.configuration.locale.BreweryTranslator;
 import dev.jsinco.brewery.configuration.serializers.BlockReplacementSerializer;
-import dev.jsinco.brewery.configuration.serializers.ComponentSerializer;
-import dev.jsinco.brewery.configuration.serializers.ConditionSerializer;
-import dev.jsinco.brewery.configuration.serializers.ConsumableSerializer;
-import dev.jsinco.brewery.configuration.serializers.CustomEventSerializer;
-import dev.jsinco.brewery.configuration.serializers.DrunkenModifierSerializer;
-import dev.jsinco.brewery.configuration.serializers.EventProbabilitySerializer;
-import dev.jsinco.brewery.configuration.serializers.EventRegistrySerializer;
-import dev.jsinco.brewery.configuration.serializers.EventStepSerializer;
 import dev.jsinco.brewery.configuration.serializers.FeaturePredicateSerializer;
-import dev.jsinco.brewery.configuration.serializers.IntervalSerializer;
-import dev.jsinco.brewery.configuration.serializers.LocaleSerializer;
-import dev.jsinco.brewery.configuration.serializers.MinutesDurationSerializer;
-import dev.jsinco.brewery.configuration.serializers.ModifierDisplaySerializer;
-import dev.jsinco.brewery.configuration.serializers.ModifierExpressionSerializer;
-import dev.jsinco.brewery.configuration.serializers.ModifierTooltipSerializer;
-import dev.jsinco.brewery.configuration.serializers.NamedDrunkEventSerializer;
-import dev.jsinco.brewery.configuration.serializers.ParticleDefinitionSerializer;
-import dev.jsinco.brewery.configuration.serializers.RangeDSerializer;
-import dev.jsinco.brewery.configuration.serializers.SecretKeySerializer;
-import dev.jsinco.brewery.configuration.serializers.SoundDefinitionSerializer;
-import dev.jsinco.brewery.configuration.serializers.TicksDurationSerializer;
 import dev.jsinco.brewery.configuration.structure.StructureMatchers;
 import dev.jsinco.brewery.database.PersistenceException;
 import dev.jsinco.brewery.database.sql.DatabaseDriver;
@@ -222,31 +197,11 @@ public class TheBrewingProject extends JavaPlugin implements TheBrewingProjectAp
 
     private OkaeriSerdes serializers() {
         return new OkaeriSerdesBuilder()
-                .add(new BreweryLocationSerializer())
-                .add(new EventRegistrySerializer())
-                .add(new EventStepSerializer())
-                .add(new CustomEventSerializer())
-                .add(new SoundDefinitionSerializer())
-                .add(new IntervalSerializer())
+                .add(BrewerySerdes.SERDES)
                 .add(new MaterialSerializer())
-                .add(new LocaleSerializer())
-                .add(new ConsumableSerializer())
-                .add(new NamedDrunkEventSerializer())
-                .add(new DrunkenModifierSerializer())
-                .add(new ModifierExpressionSerializer())
-                .add(new ModifierDisplaySerializer())
-                .add(new ComponentSerializer())
-                .add(new ModifierTooltipSerializer())
-                .add(new EventProbabilitySerializer())
-                .add(new RangeDSerializer())
-                .add(new ConditionSerializer())
-                .add(new SecretKeySerializer())
-                .add(new MinutesDurationSerializer())
-                .add(new TicksDurationSerializer())
                 .add(new ColorSerializer())
                 .add(new UncheckedIngredientSerializer())
                 .add(new IngredientInputSerializer())
-                .add(new ParticleDefinitionSerializer())
                 .add(new IntegrationEventSerializer(integrationManager.getIntegrationRegistry()))
                 .build();
     }
