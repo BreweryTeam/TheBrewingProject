@@ -2,6 +2,7 @@ package dev.jsinco.brewery.configuration.serializers;
 
 import dev.jsinco.brewery.api.event.EventStep;
 import dev.jsinco.brewery.api.event.EventStepProperty;
+import dev.jsinco.brewery.api.event.step.Heal;
 import dev.jsinco.brewery.api.event.step.SendCommand;
 import dev.jsinco.brewery.api.event.step.Teleport;
 import dev.jsinco.brewery.api.vector.BreweryLocation;
@@ -40,7 +41,7 @@ class EventStepSerializerTest {
     }
 
     @Test
-    void test() {
+    void multipleEvents() {
         Map<String, Object> map = new HashMap<>();
         map.put("command", "ping");
         map.put("as", "player");
@@ -55,6 +56,48 @@ class EventStepSerializerTest {
         assertEvent(eventStep, Teleport.class, event -> {
             assertEquals(new BreweryLocation.Uncompiled(1, 2, 3, "world"), event.location());
         });
+    }
+
+    @Test
+    void heal() {
+        Map<String, Object> map = new HashMap<>();
+        map.put("heal", 2.5);
+        EventStep eventStep = deserialize(map);
+
+        assertEquals(1, eventStep.properties().size());
+        assertEvent(eventStep, Heal.class, event -> {
+            assertEquals(2.5, event.heal());
+            assertEquals(Heal.Reason.CUSTOM, event.reason());
+        });
+    }
+
+    @Test
+    void heal_withReason() {
+        Map<String, Object> map = new HashMap<>();
+        map.put("heal", 2.5);
+        map.put("reason", "magic");
+        EventStep eventStep = deserialize(map);
+
+        assertEquals(1, eventStep.properties().size());
+        assertEvent(eventStep, Heal.class, event -> {
+            assertEquals(2.5, event.heal());
+            assertEquals(Heal.Reason.MAGIC, event.reason());
+        });
+    }
+
+    @Test
+    void heal_invalid_negative() {
+        Map<String, Object> map = new HashMap<>();
+        map.put("heal", -1);
+        assertThrows(Exception.class, () -> deserialize(map));
+    }
+
+    @Test
+    void heal_invalid_reason() {
+        Map<String, Object> map = new HashMap<>();
+        map.put("heal", 1);
+        map.put("reason", "NONE");
+        assertThrows(Exception.class, () -> deserialize(map));
     }
 
     private static EventStep deserialize(Map<String, Object> map) {

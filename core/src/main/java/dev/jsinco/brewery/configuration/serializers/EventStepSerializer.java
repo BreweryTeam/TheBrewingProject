@@ -145,6 +145,14 @@ public class EventStepSerializer implements ObjectSerializer<EventStep> {
             Preconditions.checkArgument(breweryLocation != null, "Location can not be empty");
             eventStepBuilder.addProperty(new Teleport(breweryLocation));
         }
+        if (data.containsKey("heal")) {
+            double heal = data.get("heal", Double.class);
+            if (!Double.isFinite(heal) || heal < 0) {
+                throw new IllegalArgumentException("'heal' must be a non-negative number but was " + heal);
+            }
+            Heal.Reason reason = data.containsKey("reason") ? data.get("reason", Heal.Reason.class) : Heal.Reason.CUSTOM;
+            eventStepBuilder.addProperty(new Heal(heal, reason));
+        }
         Map<DrunkenModifier, Double> modifiers;
         if (data.containsKey("consume")) {
             Map<String, Double> modifiersData = data.getAsMap("consume", String.class, Double.class);
