@@ -148,21 +148,15 @@ public class EventStepSerializer implements ObjectSerializer<EventStep> {
         }
         if (data.containsKey("damage")) {
             double damage = data.get("damage", Double.class);
-            if (data.containsKey("damage-type")) {
-                Key damageType = data.get("damage-type", Key.class);
-                eventStepBuilder.addProperty(new Damage(damage, damageType));
-            } else {
-                eventStepBuilder.addProperty(new Damage(damage));
-            }
+            boolean percent = data.getOr("percent", Boolean.class, false);
+            boolean includeAbsorption = data.getOr("include-absorption", Boolean.class, true);
+            Key damageType = data.getOr("damage-type", Key.class, Damage.DEFAULT_DAMAGE_TYPE);
+            eventStepBuilder.addProperty(new Damage(damage, percent, includeAbsorption, damageType));
         }
         if (data.containsKey("heal")) {
             double heal = data.get("heal", Double.class);
-            if (data.containsKey("reason")) {
-                Heal.Reason reason = data.get("reason", Heal.Reason.class);
-                eventStepBuilder.addProperty(new Heal(heal, reason));
-            } else {
-                eventStepBuilder.addProperty(new Heal(heal));
-            }
+            Heal.Reason reason = data.getOr("reason", Heal.Reason.class, Heal.Reason.CUSTOM);
+            eventStepBuilder.addProperty(new Heal(heal, reason));
         }
         Map<DrunkenModifier, Double> modifiers;
         if (data.containsKey("consume")) {

@@ -69,12 +69,13 @@ class EventStepSerializerTest {
         assertEquals(1, eventStep.properties().size());
         assertEvent(eventStep, Damage.class, event -> {
             assertEquals(1.5, event.damage());
+            assertFalse(event.percent());
             assertEquals(Damage.DEFAULT_DAMAGE_TYPE, event.damageType());
         });
     }
 
     @Test
-    void damage_withReason() {
+    void damage_withType() {
         Map<String, Object> map = new HashMap<>();
         map.put("damage", 1.5);
         map.put("damage-type", "minecraft:dragon_breath");
@@ -83,7 +84,24 @@ class EventStepSerializerTest {
         assertEquals(1, eventStep.properties().size());
         assertEvent(eventStep, Damage.class, event -> {
             assertEquals(1.5, event.damage());
+            assertFalse(event.percent());
             assertEquals(Key.key("minecraft:dragon_breath"), event.damageType());
+        });
+    }
+
+    @Test
+    void damage_percent() {
+        Map<String, Object> map = new HashMap<>();
+        map.put("damage", 1.5);
+        map.put("percent", true);
+        map.put("include-absorption", false);
+        EventStep eventStep = deserialize(map);
+
+        assertEquals(1, eventStep.properties().size());
+        assertEvent(eventStep, Damage.class, event -> {
+            assertEquals(1.5, event.damage());
+            assertTrue(event.percent());
+            assertFalse(event.includeAbsorption());
         });
     }
 
