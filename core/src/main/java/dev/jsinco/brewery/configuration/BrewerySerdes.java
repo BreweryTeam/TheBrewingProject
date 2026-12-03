@@ -8,6 +8,7 @@ public final class BrewerySerdes {
 
     public static final OkaeriSerdes SERDES = new OkaeriSerdesBuilder()
             .add(new BlockReplacementSerializer())
+            .add(new KeySerializer())
             .add(new BreweryLocationSerializer())
             .add(new ComponentSerializer())
             .add(new ConditionSerializer())

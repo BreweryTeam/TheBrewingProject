@@ -66,6 +66,7 @@ public class DrunkEventExecutor {
         registry.register(ConsumeStep.class, stepProperty -> new ConsumeStepExecutable(stepProperty.modifiers()));
         registry.register(SendCommand.class, stepProperty -> new SendCommandExecutable(stepProperty.command(), stepProperty.senderType()));
         registry.register(Teleport.class, stepProperty -> new TeleportExecutable(stepProperty.location()));
+        registry.register(Damage.class, DamageExecutable::new);
         registry.register(Heal.class, HealExecutable::new);
         registry.register(WaitStep.class, stepProperty -> new WaitStepExecutable(stepProperty.durationTicks()));
         registry.register(CustomEventCompleted.class, CustomEventCompletedExecutable::new);

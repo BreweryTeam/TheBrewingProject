@@ -2,6 +2,7 @@ package dev.jsinco.brewery.configuration.serializers;
 
 import dev.jsinco.brewery.api.event.EventStep;
 import dev.jsinco.brewery.api.event.EventStepProperty;
+import dev.jsinco.brewery.api.event.step.Damage;
 import dev.jsinco.brewery.api.event.step.Heal;
 import dev.jsinco.brewery.api.event.step.SendCommand;
 import dev.jsinco.brewery.api.event.step.Teleport;
@@ -13,6 +14,7 @@ import eu.okaeri.configs.schema.GenericsDeclaration;
 import eu.okaeri.configs.serdes.DeserializationData;
 import eu.okaeri.configs.serdes.ObjectSerializer;
 import eu.okaeri.configs.serdes.SerdesContext;
+import net.kyori.adventure.key.Key;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -56,6 +58,48 @@ class EventStepSerializerTest {
         assertEvent(eventStep, Teleport.class, event -> {
             assertEquals(new BreweryLocation.Uncompiled(1, 2, 3, "world"), event.location());
         });
+    }
+
+    @Test
+    void damage() {
+        Map<String, Object> map = new HashMap<>();
+        map.put("damage", 1.5);
+        EventStep eventStep = deserialize(map);
+
+        assertEquals(1, eventStep.properties().size());
+        assertEvent(eventStep, Damage.class, event -> {
+            assertEquals(1.5, event.damage());
+            assertEquals(Damage.DEFAULT_DAMAGE_TYPE, event.damageType());
+        });
+    }
+
+    @Test
+    void damage_withReason() {
+        Map<String, Object> map = new HashMap<>();
+        map.put("damage", 1.5);
+        map.put("damage-type", "minecraft:dragon_breath");
+        EventStep eventStep = deserialize(map);
+
+        assertEquals(1, eventStep.properties().size());
+        assertEvent(eventStep, Damage.class, event -> {
+            assertEquals(1.5, event.damage());
+            assertEquals(Key.key("minecraft:dragon_breath"), event.damageType());
+        });
+    }
+
+    @Test
+    void damage_invalid_negative() {
+        Map<String, Object> map = new HashMap<>();
+        map.put("damage", -1);
+        assertThrows(Exception.class, () -> deserialize(map));
+    }
+
+    @Test
+    void damage_invalid_type() {
+        Map<String, Object> map = new HashMap<>();
+        map.put("damage", 1);
+        map.put("damage-type", "minecraft:!");
+        assertThrows(Exception.class, () -> deserialize(map));
     }
 
     @Test

@@ -18,6 +18,7 @@ import eu.okaeri.configs.schema.GenericsDeclaration;
 import eu.okaeri.configs.serdes.DeserializationData;
 import eu.okaeri.configs.serdes.ObjectSerializer;
 import eu.okaeri.configs.serdes.SerializationData;
+import net.kyori.adventure.key.Key;
 import org.jspecify.annotations.NonNull;
 
 import java.util.HashMap;
@@ -145,13 +146,23 @@ public class EventStepSerializer implements ObjectSerializer<EventStep> {
             Preconditions.checkArgument(breweryLocation != null, "Location can not be empty");
             eventStepBuilder.addProperty(new Teleport(breweryLocation));
         }
+        if (data.containsKey("damage")) {
+            double damage = data.get("damage", Double.class);
+            if (data.containsKey("damage-type")) {
+                Key damageType = data.get("damage-type", Key.class);
+                eventStepBuilder.addProperty(new Damage(damage, damageType));
+            } else {
+                eventStepBuilder.addProperty(new Damage(damage));
+            }
+        }
         if (data.containsKey("heal")) {
             double heal = data.get("heal", Double.class);
-            if (!Double.isFinite(heal) || heal < 0) {
-                throw new IllegalArgumentException("'heal' must be a non-negative number but was " + heal);
+            if (data.containsKey("reason")) {
+                Heal.Reason reason = data.get("reason", Heal.Reason.class);
+                eventStepBuilder.addProperty(new Heal(heal, reason));
+            } else {
+                eventStepBuilder.addProperty(new Heal(heal));
             }
-            Heal.Reason reason = data.containsKey("reason") ? data.get("reason", Heal.Reason.class) : Heal.Reason.CUSTOM;
-            eventStepBuilder.addProperty(new Heal(heal, reason));
         }
         Map<DrunkenModifier, Double> modifiers;
         if (data.containsKey("consume")) {
