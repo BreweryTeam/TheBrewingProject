@@ -214,7 +214,7 @@ public class BukkitRecipeResult implements RecipeResult<ItemStack> {
 
     private void applyConsumable(ItemStack itemStack) {
         Consumable existing = itemStack.getData(DataComponentTypes.CONSUMABLE);
-        Consumable.Builder builder = existing != null ? existing.toBuilder() : Consumable.consumable();
+        Consumable.Builder builder = existing != null ? existing.toBuilder() : DataComponentUtil.defaultConsumable();
         if (consumeSeconds != null) {
             builder.consumeSeconds(consumeSeconds);
         }

@@ -9,7 +9,14 @@ import org.bukkit.NamespacedKey;
 public final class DataComponentUtil {
     private DataComponentUtil() {}
 
-    public static final NamespacedKey EMPTY_SOUND = NamespacedKey.fromString("intentionally_empty");
+    public static final NamespacedKey EMPTY_SOUND = NamespacedKey.minecraft("intentionally_empty");
+    public static final NamespacedKey DEFAULT_CONSUME_SOUND = NamespacedKey.minecraft("entity.generic.eat");
+
+    public static Consumable.Builder defaultConsumable() {
+        return TheBrewingProject.getInstance().getServerVersion().isAtLeast(Version.V26_4)
+                ? Consumable.consumable().sound(DEFAULT_CONSUME_SOUND)
+                : Consumable.consumable();
+    }
 
     public static Consumable.Builder makeSilent(Consumable.Builder consumable) {
         return TheBrewingProject.getInstance().getServerVersion().isAtLeast(Version.V26_4)
