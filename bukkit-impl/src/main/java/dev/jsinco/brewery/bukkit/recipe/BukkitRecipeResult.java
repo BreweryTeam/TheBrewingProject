@@ -4,10 +4,14 @@ import dev.jsinco.brewery.api.brew.Brew;
 import dev.jsinco.brewery.api.brew.BrewScore;
 import dev.jsinco.brewery.api.brew.BrewingStep;
 import dev.jsinco.brewery.api.ingredient.UncheckedIngredient;
+import dev.jsinco.brewery.api.recipe.component.BrewConsumeAnimation;
+import dev.jsinco.brewery.api.recipe.component.BrewCustomModelData;
 import dev.jsinco.brewery.api.recipe.RecipeEffects;
 import dev.jsinco.brewery.api.recipe.RecipeResult;
+import dev.jsinco.brewery.api.recipe.component.BrewRarity;
 import dev.jsinco.brewery.api.util.BreweryKey;
 import dev.jsinco.brewery.api.util.Logger;
+import dev.jsinco.brewery.api.util.Tri;
 import dev.jsinco.brewery.bukkit.TheBrewingProject;
 import dev.jsinco.brewery.bukkit.api.integration.IntegrationTypes;
 import dev.jsinco.brewery.bukkit.api.integration.ItemIntegration;
@@ -15,17 +19,16 @@ import dev.jsinco.brewery.bukkit.brew.BrewAdapterAccess;
 import dev.jsinco.brewery.bukkit.ingredient.BukkitIngredientManager;
 import dev.jsinco.brewery.bukkit.ingredient.UncheckedIngredientImpl;
 import dev.jsinco.brewery.bukkit.util.BukkitMessageUtil;
+import dev.jsinco.brewery.bukkit.util.DataComponentUtil;
 import dev.jsinco.brewery.configuration.BrewTooltipType;
 import dev.jsinco.brewery.configuration.Config;
 import dev.jsinco.brewery.configuration.DrunkenModifierSection;
 import dev.jsinco.brewery.effect.DrunkStateImpl;
 import dev.jsinco.brewery.util.BrewUtil;
+import dev.jsinco.brewery.util.ClassUtil;
 import dev.jsinco.brewery.util.MessageUtil;
 import io.papermc.paper.datacomponent.DataComponentTypes;
-import io.papermc.paper.datacomponent.item.CustomModelData;
-import io.papermc.paper.datacomponent.item.ItemEnchantments;
-import io.papermc.paper.datacomponent.item.ItemLore;
-import io.papermc.paper.datacomponent.item.PotionContents;
+import io.papermc.paper.datacomponent.item.*;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -35,10 +38,12 @@ import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import net.kyori.adventure.text.minimessage.translation.Argument;
 import net.kyori.adventure.translation.GlobalTranslator;
+import net.kyori.adventure.util.TriState;
 import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.enchantments.Enchantment;
+import org.bukkit.inventory.ItemRarity;
 import org.bukkit.inventory.ItemStack;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -58,7 +63,7 @@ public class BukkitRecipeResult implements RecipeResult<ItemStack> {
             .recipeEffects(RecipeEffectsImpl.GENERIC)
             .build();
     private final boolean glint;
-    private final int customModelData;
+    private final BrewCustomModelData customModelData;
     private final @Nullable NamespacedKey itemModel;
     private final @Nullable UncheckedIngredientImpl customId;
 
@@ -69,16 +74,45 @@ public class BukkitRecipeResult implements RecipeResult<ItemStack> {
     private final Color color;
     private final boolean appendBrewInfoLore;
 
-    private BukkitRecipeResult(boolean glint, int customModelData, @Nullable NamespacedKey itemModel, RecipeEffectsImpl recipeEffects, String name, List<String> lore, Color color, boolean appendBrewInfoLore, @Nullable BreweryKey customId) {
-        this.glint = glint;
-        this.customModelData = customModelData;
-        this.itemModel = itemModel;
-        this.recipeEffects = recipeEffects;
-        this.name = name;
-        this.lore = lore;
-        this.color = color;
-        this.appendBrewInfoLore = appendBrewInfoLore;
-        this.customId = customId == null ? null : new UncheckedIngredientImpl(customId);
+    private final @Nullable Float consumeSeconds;
+    private final @Nullable BrewConsumeAnimation consumeAnimation;
+    private final Tri<NamespacedKey> consumeSound;
+    private final TriState consumeParticles;
+
+    private final TriState canSprint;
+    private final @Nullable Float speedMultiplier;
+    private final TriState interactVibrations;
+
+    private final BrewRarity rarity;
+    private final @Nullable NamespacedKey tooltipStyle;
+
+    private final @Nullable Float cooldownSeconds;
+    private final @Nullable NamespacedKey cooldownGroup;
+
+    private final @Nullable String customData;
+
+    private BukkitRecipeResult(Builder builder) {
+        this.glint = builder.glint;
+        this.customModelData = builder.customModelData;
+        this.itemModel = builder.itemModel;
+        this.recipeEffects = builder.recipeEffects;
+        this.name = builder.name;
+        this.lore = builder.lore;
+        this.color = builder.color;
+        this.appendBrewInfoLore = builder.appendBrewInfoLore;
+        this.customId = builder.customId == null ? null : new UncheckedIngredientImpl(builder.customId);
+        this.consumeSeconds = builder.consumeSeconds;
+        this.consumeAnimation = builder.consumeAnimation;
+        this.consumeSound = builder.consumeSound;
+        this.consumeParticles = builder.consumeParticles;
+        this.canSprint = builder.canSprint;
+        this.speedMultiplier = builder.speedMultiplier;
+        this.interactVibrations = builder.interactVibrations;
+        this.rarity = builder.rarity;
+        this.tooltipStyle = builder.tooltipStyle;
+        this.cooldownSeconds = builder.cooldownSeconds;
+        this.cooldownGroup = builder.cooldownGroup;
+        this.customData = builder.customData;
     }
 
     @Override
@@ -112,20 +146,30 @@ public class BukkitRecipeResult implements RecipeResult<ItemStack> {
     }
 
     @Override
-    public Component displayName() {
-        return MiniMessage.miniMessage().deserialize(name());
-    }
-
-    @Override
     public java.awt.Color brewColor() {
         return new java.awt.Color(color.asRGB());
     }
 
     @Override
+    public Component displayName() {
+        return MiniMessage.miniMessage().deserialize(name());
+    }
+
+    @Override
+    public String name() {
+        return name;
+    }
+
+    @Override
     public List<Component> staticLore() {
-        return lore.stream()
+        return lore().stream()
                 .map(MiniMessage.miniMessage()::deserialize)
                 .toList();
+    }
+
+    @Override
+    public List<String> lore() {
+        return lore;
     }
 
     private void applyData(ItemStack itemStack) {
@@ -137,16 +181,89 @@ public class BukkitRecipeResult implements RecipeResult<ItemStack> {
         if (glint()) {
             itemStack.setData(DataComponentTypes.ENCHANTMENTS, ItemEnchantments.itemEnchantments().add(Enchantment.MENDING, 1));
         }
-        if (customModelData() > 0) {
-            itemStack.setData(DataComponentTypes.CUSTOM_MODEL_DATA, CustomModelData.customModelData().addFloat(customModelData()).build());
+        if (customModelData != null) {
+            itemStack.setData(DataComponentTypes.CUSTOM_MODEL_DATA, CustomModelData.customModelData()
+                    .addFloats(customModelData.floats())
+                    .addFlags(customModelData.flags())
+                    .addStrings(customModelData.strings())
+                    .addColors(customModelData.colors().stream()
+                            .map(color -> Color.fromRGB(color.getRGB() & 0xFFFFFF))
+                            .toList()
+                    )
+                    .build()
+            );
         }
         if (itemModel() != null) {
             itemStack.setData(DataComponentTypes.ITEM_MODEL, itemModel());
+        }
+        applyConsumable(itemStack);
+        applyUseEffects(itemStack);
+        switch (rarity) {
+            case UNCOMMON -> itemStack.setData(DataComponentTypes.RARITY, ItemRarity.UNCOMMON);
+            case RARE -> itemStack.setData(DataComponentTypes.RARITY, ItemRarity.RARE);
+            case EPIC -> itemStack.setData(DataComponentTypes.RARITY, ItemRarity.EPIC);
+        }
+        if (tooltipStyle != null) {
+            itemStack.setData(DataComponentTypes.TOOLTIP_STYLE, tooltipStyle);
+        }
+        if (cooldownSeconds != null) {
+            itemStack.setData(DataComponentTypes.USE_COOLDOWN, UseCooldown.useCooldown(cooldownSeconds).cooldownGroup(cooldownGroup).build());
+        }
+        if (customData != null) {
+            DataComponentUtil.mergeCustomData(itemStack, customData);
         }
         recipeEffects().applyTo(itemStack);
         itemStack.setData(DataComponentTypes.POTION_CONTENTS, PotionContents.potionContents()
                 .customColor(color)
         );
+    }
+
+    private void applyConsumable(ItemStack itemStack) {
+        Consumable existing = itemStack.getData(DataComponentTypes.CONSUMABLE);
+        Consumable.Builder builder = existing != null ? existing.toBuilder() : DataComponentUtil.defaultConsumable();
+        if (consumeSeconds != null) {
+            builder.consumeSeconds(consumeSeconds);
+        }
+        if (consumeAnimation != null) {
+            builder.animation(DataComponentUtil.toItemUseAnimation(consumeAnimation));
+        }
+        switch (consumeSound) {
+            case Tri.Value(NamespacedKey key) -> builder.sound(key);
+            case Tri.Empty<?> ignored -> DataComponentUtil.makeSilent(builder);
+            case Tri.Unset<?> ignored -> {}
+        }
+        if (consumeParticles != TriState.NOT_SET) {
+            builder.hasConsumeParticles(consumeParticles.toBooleanOrElse(false));
+        }
+        Consumable consumable = builder.build();
+        if (!consumable.equals(existing)) {
+            itemStack.setData(DataComponentTypes.CONSUMABLE, consumable);
+        }
+    }
+
+    private void applyUseEffects(ItemStack itemStack) {
+        if (ClassUtil.exists("io.papermc.paper.datacomponent.item.UseEffects")) {
+            UseEffects existing = itemStack.getData(DataComponentTypes.USE_EFFECTS);
+            UseEffects.Builder builder = existing != null
+                    ? UseEffects.useEffects()
+                            .canSprint(existing.canSprint())
+                            .speedMultiplier(existing.speedMultiplier())
+                            .interactVibrations(existing.interactVibrations())
+                    : UseEffects.useEffects();
+            if (canSprint != TriState.NOT_SET) {
+                builder.canSprint(canSprint.toBooleanOrElse(false));
+            }
+            if (speedMultiplier != null) {
+                builder.speedMultiplier(speedMultiplier);
+            }
+            if (interactVibrations != TriState.NOT_SET) {
+                builder.interactVibrations(interactVibrations.toBooleanOrElse(false));
+            }
+            UseEffects useEffects = builder.build();
+            if (!useEffects.equals(existing)) {
+                itemStack.setData(DataComponentTypes.USE_EFFECTS, useEffects);
+            }
+        }
     }
 
     private void applyLore(ItemStack itemStack, BrewScore score, Brew brew, Brew.State state) {
@@ -264,9 +381,13 @@ public class BukkitRecipeResult implements RecipeResult<ItemStack> {
 
     @Override
     public int customModelData() {
-        return customModelData;
+        return customModelData.legacyCustomModelData().orElse(-1);
     }
 
+    @Override
+    public @Nullable BrewCustomModelData customModelDataComponent() {
+        return customModelData;
+    }
     @Override
     public @Nullable Key itemModel() {
         return itemModel;
@@ -278,13 +399,63 @@ public class BukkitRecipeResult implements RecipeResult<ItemStack> {
     }
 
     @Override
-    public String name() {
-        return name;
+    public @Nullable Float consumeSeconds() {
+        return consumeSeconds;
     }
 
     @Override
-    public List<String> lore() {
-        return lore;
+    public @Nullable BrewConsumeAnimation consumeAnimation() {
+        return consumeAnimation;
+    }
+
+    @Override
+    public @Nullable Tri<? extends Key> consumeSound() {
+        return consumeSound;
+    }
+
+    @Override
+    public TriState consumeParticles() {
+        return consumeParticles;
+    }
+
+    @Override
+    public TriState canSprint() {
+        return canSprint;
+    }
+
+    @Override
+    public @Nullable Float speedMultiplier() {
+        return speedMultiplier;
+    }
+
+    @Override
+    public TriState interactVibrations() {
+        return interactVibrations;
+    }
+
+    @Override
+    public BrewRarity rarity() {
+        return rarity;
+    }
+
+    @Override
+    public @Nullable Key tooltipStyle() {
+        return tooltipStyle;
+    }
+
+    @Override
+    public @Nullable Float cooldownSeconds() {
+        return cooldownSeconds;
+    }
+
+    @Override
+    public @Nullable Key cooldownGroup() {
+        return cooldownGroup;
+    }
+
+    @Override
+    public @Nullable String customData() {
+        return customData;
     }
 
     @Override
@@ -300,14 +471,26 @@ public class BukkitRecipeResult implements RecipeResult<ItemStack> {
     public static class Builder implements dev.jsinco.brewery.api.util.Builder<RecipeResult<ItemStack>> {
 
         private boolean glint;
-        private int customModelData;
-        private NamespacedKey itemModel;
-        private String name;
-        private List<String> lore;
+        private @Nullable BrewCustomModelData customModelData;
+        private @Nullable NamespacedKey itemModel;
+        private @Nullable String name;
+        private @Nullable List<String> lore;
         private RecipeEffectsImpl recipeEffects;
         private Color color = Color.BLUE;
         private boolean appendBrewInfoLore = true;
-        private BreweryKey customId;
+        private @Nullable BreweryKey customId;
+        private @Nullable Float consumeSeconds;
+        private @Nullable BrewConsumeAnimation consumeAnimation;
+        private Tri<NamespacedKey> consumeSound = Tri.unset();
+        private TriState consumeParticles = TriState.NOT_SET;
+        private TriState canSprint = TriState.NOT_SET;
+        private @Nullable Float speedMultiplier;
+        private TriState interactVibrations = TriState.NOT_SET;
+        private BrewRarity rarity = BrewRarity.COMMON;
+        private @Nullable NamespacedKey tooltipStyle;
+        private @Nullable Float cooldownSeconds;
+        private @Nullable NamespacedKey cooldownGroup;
+        private @Nullable String customData;
 
         public Builder glint(boolean glint) {
             this.glint = glint;
@@ -315,16 +498,24 @@ public class BukkitRecipeResult implements RecipeResult<ItemStack> {
         }
 
         public Builder customModelData(int customModelData) {
-            this.customModelData = customModelData;
+            this.customModelData = new BrewCustomModelData(customModelData);
+            return this;
+        }
+
+        public Builder customModelData(BrewCustomModelData customModelDataComponent) {
+            this.customModelData = customModelDataComponent;
             return this;
         }
 
         public Builder itemModel(@Nullable String itemModel) {
             if (itemModel != null) {
-                this.itemModel = NamespacedKey.fromString(itemModel);
-                if (this.itemModel == null) {
+                NamespacedKey key = NamespacedKey.fromString(itemModel);
+                if (key == null) {
                     throw new IllegalArgumentException("Illegal namespaced key");
                 }
+                this.itemModel = key;
+            } else {
+                this.itemModel = null;
             }
             return this;
         }
@@ -360,13 +551,114 @@ public class BukkitRecipeResult implements RecipeResult<ItemStack> {
             throw new IllegalArgumentException("Unknown key, can not identify namespace: " + namespacedKey);
         }
 
+        public Builder consumeSeconds(@Nullable Float consumeSeconds) {
+            if (consumeSeconds != null && consumeSeconds < 0.0f) {
+                throw new IllegalArgumentException("Consume seconds must be non-negative but was " + consumeSeconds);
+            }
+            this.consumeSeconds = consumeSeconds;
+            return this;
+        }
+
+        public Builder consumeAnimation(@Nullable BrewConsumeAnimation consumeAnimation) {
+            this.consumeAnimation = consumeAnimation;
+            return this;
+        }
+
+        public Builder consumeSound(@Nullable String consumeSound) {
+            if (consumeSound == null) {
+                this.consumeSound = Tri.unset();
+                return this;
+            }
+            if (consumeSound.isEmpty() || "-".equals(consumeSound)) {
+                this.consumeSound = Tri.empty();
+                return this;
+            }
+            NamespacedKey soundKey = NamespacedKey.fromString(consumeSound);
+            if (soundKey == null) {
+                throw new IllegalArgumentException("Illegal namespaced key");
+            }
+            if (soundKey.equals(DataComponentUtil.EMPTY_SOUND)) {
+                this.consumeSound = Tri.empty();
+                return this;
+            }
+            this.consumeSound = Tri.value(soundKey);
+            return this;
+        }
+
+        public Builder consumeParticles(TriState consumeParticles) {
+            this.consumeParticles = consumeParticles;
+            return this;
+        }
+
+        public Builder canSprint(TriState canSprint) {
+            this.canSprint = canSprint;
+            return this;
+        }
+
+        public Builder speedMultiplier(@Nullable Float speedMultiplier) {
+            if (speedMultiplier != null && (speedMultiplier < 0.0f || 1.0f < speedMultiplier)) {
+                throw new IllegalArgumentException("Speed multiplier must be between 0.0 and 1.0 but was " + speedMultiplier);
+            }
+            this.speedMultiplier = speedMultiplier;
+            return this;
+        }
+
+        public Builder interactVibrations(TriState interactVibrations) {
+            this.interactVibrations = interactVibrations;
+            return this;
+        }
+
+        public Builder tooltipStyle(@Nullable String tooltipStyle) {
+            if (tooltipStyle != null) {
+                NamespacedKey key = NamespacedKey.fromString(tooltipStyle);
+                if (key == null) {
+                    throw new IllegalArgumentException("Illegal namespaced key");
+                }
+                this.tooltipStyle = key;
+            } else {
+                this.tooltipStyle = null;
+            }
+            return this;
+        }
+
+        public Builder rarity(BrewRarity rarity) {
+            this.rarity = rarity;
+            return this;
+        }
+
+        public Builder cooldownSeconds(@Nullable Float cooldownSeconds) {
+            if (cooldownSeconds != null && cooldownSeconds < 0.0f) {
+                throw new IllegalArgumentException("Cooldown seconds must be non-negative but was " + cooldownSeconds);
+            }
+            this.cooldownSeconds = cooldownSeconds;
+            return this;
+        }
+
+        public Builder cooldownGroup(@Nullable String cooldownGroup) {
+            if (cooldownGroup != null) {
+                NamespacedKey key = NamespacedKey.fromString(cooldownGroup);
+                if (key == null) {
+                    throw new IllegalArgumentException("Illegal namespaced key");
+                }
+                this.cooldownGroup = key;
+            } else {
+                this.cooldownGroup = null;
+            }
+            return this;
+        }
+
+        public Builder customData(@Nullable String customData) {
+            this.customData = customData;
+            return this;
+        }
+
         public BukkitRecipeResult build() {
             Objects.requireNonNull(name, "Names not initialized, a recipe has to have names");
             Objects.requireNonNull(recipeEffects, "Effects not initialized, a recipe has to have effects");
             if (lore == null) {
                 lore = List.of();
             }
-            return new BukkitRecipeResult(glint, customModelData, itemModel, recipeEffects, name, lore, color, appendBrewInfoLore, customId);
+            return new BukkitRecipeResult(this);
         }
 
         public Builder name(String name) {

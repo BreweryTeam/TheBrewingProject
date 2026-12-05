@@ -8,6 +8,7 @@ hikaricp = "6.3.0"
 okaeri = "6.0.0-beta.27"
 joml = "1.10.8"
 protocolLib = "5.3.0"
+nbtapi = "2.16.1"
 schem-reader = "1.0.0"
 simple-yaml = "1.8.4"
 exp4j = "0.4.8"
@@ -55,6 +56,7 @@ okaeri-yaml = { group = "eu.okaeri", name = "okaeri-configs-yaml-snakeyaml", ver
 okaeri-json = { group = "eu.okaeri", name = "okaeri-configs-json-gson", version.ref = "okaeri" }
 joml = { group = "org.joml", name = "joml", version.ref = "joml" }
 protocolLib = { group = "com.comphenix.protocol", name = "ProtocolLib", version.ref = "protocolLib" }
+nbtapi = { group = "de.tr7zw", name = "item-nbt-api-plugin", version.ref = "nbtapi" }
 schem-reader = { group = "dev.thorinwasher.schem", name = "schem-reader", version.ref = "schem-reader" }
 simple-yaml = { group = "com.github.Carleslc.Simple-YAML", name = "Simple-Yaml", version.ref = "simple-yaml" }
 exp4j = { group = "net.objecthunter", name = "exp4j", version.ref = "exp4j" }
@@ -62,8 +64,8 @@ faststats-bukkit = { group = "dev.faststats.metrics", name = "bukkit", version.r
 faststats-core = { group = "dev.faststats.metrics", name = "core", version.ref = "faststats" }
 creative = { group = "team.unnamed", name = "creative-serializer-minecraft", version = "1.14.2" }
 jspecify = "org.jspecify:jspecify:1.0.0"
-# integrations
 
+# integrations
 bolt-bukkit = { group = "org.popcraft", name = "bolt-bukkit", version.ref = "bolt" }
 bolt-common = { group = "org.popcraft", name = "bolt-common", version.ref = "bolt" }
 craft-engine-bukkit = { group = "net.momirealms", name = "craft-engine-bukkit", version.ref = "craft-engine" }

@@ -50,6 +50,7 @@ dependencies {
 
     // libraries
     compileOnly(libs.protocolLib)
+    compileOnly(libs.nbtapi)
     implementation(libs.schem.reader)
     implementation(libs.okaeri.json) {
         exclude("com.google.code.gson", "gson")
@@ -305,6 +306,7 @@ bukkit {
         "Bolt",
         "CraftEngine",
         "ProtocolLib",
+        "NBTAPI",
         "PlaceholderAPI",
         "MythicLib",
         "MMOItems",
