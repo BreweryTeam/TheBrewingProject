@@ -21,15 +21,23 @@ public class QualityDataBuilder<T, B extends Builder<T>> {
 
     public QualityDataBuilder<T, B> addString(@NonNull String value, String errorMessage, BiConsumer<B, String> action) {
         Preconditions.checkNotNull(value, errorMessage);
-        QualityData<String> stringQualityData = QualityData.readQualityFactoredString(value);
-        elementBuilders.forEach((quality, builder) -> action.accept(builder, stringQualityData.get(quality)));
+        addString(QualityData.readQualityFactoredString(value), action);
+        return this;
+    }
+
+    public QualityDataBuilder<T, B> addString(@NonNull QualityData<String> values, BiConsumer<B, String> action) {
+        elementBuilders.forEach((quality, builder) -> action.accept(builder, values.get(quality)));
         return this;
     }
 
     public <U> QualityDataBuilder<T, B> add(@NonNull String value, String errorMessage, Function<String, U> uMapper, BiConsumer<B, U> action) {
         Preconditions.checkNotNull(value, errorMessage);
-        QualityData<U> uQualityData = QualityData.readQualityFactoredString(value)
-                .map(uMapper);
+        add(QualityData.readQualityFactoredString(value), uMapper, action);
+        return this;
+    }
+
+    public <U> QualityDataBuilder<T, B> add(@NonNull QualityData<String> values, Function<String, U> uMapper, BiConsumer<B, U> action) {
+        QualityData<U> uQualityData = values.map(uMapper);
         elementBuilders.forEach((quality, builder) -> action.accept(builder, uQualityData.get(quality)));
         return this;
     }
@@ -38,9 +46,16 @@ public class QualityDataBuilder<T, B extends Builder<T>> {
         if (value == null) {
             return this;
         }
-        QualityData<String> stringQualityData = QualityData.readQualityFactoredString(value);
+        addOptionalString(QualityData.readQualityFactoredString(value), action);
+        return this;
+    }
+
+    public QualityDataBuilder<T, B> addOptionalString(@Nullable QualityData<String> values, BiConsumer<B, String> action) {
+        if (values == null) {
+            return this;
+        }
         elementBuilders.forEach((quality, builder) -> {
-            String string = stringQualityData.get(quality);
+            String string = values.get(quality);
             if (!string.isEmpty()) {
                 action.accept(builder, string);
             }
@@ -52,9 +67,16 @@ public class QualityDataBuilder<T, B extends Builder<T>> {
         if (value == null) {
             return this;
         }
-        QualityData<String> stringQualityData = QualityData.readQualityFactoredString(value);
+        addOptional(QualityData.readQualityFactoredString(value), uMapper, action);
+        return this;
+    }
+
+    public <U> QualityDataBuilder<T, B> addOptional(@Nullable QualityData<String> values, Function<String, U> uMapper, BiConsumer<B, U> action) {
+        if (values == null) {
+            return this;
+        }
         elementBuilders.forEach((quality, builder) -> {
-            String string = stringQualityData.get(quality);
+            String string = values.get(quality);
             if (!string.isEmpty()) {
                 action.accept(builder, uMapper.apply(string));
             }
@@ -78,7 +100,7 @@ public class QualityDataBuilder<T, B extends Builder<T>> {
         return this;
     }
 
-    public <U> QualityDataBuilder<T, B> addOptionalList(List<String> values, Function<String, U> uMapper, BiConsumer<B, List<U>> action) {
+    public <U> QualityDataBuilder<T, B> addOptionalList(@Nullable List<String> values, Function<String, U> uMapper, BiConsumer<B, List<U>> action) {
         if (values == null) {
             return this;
         }
