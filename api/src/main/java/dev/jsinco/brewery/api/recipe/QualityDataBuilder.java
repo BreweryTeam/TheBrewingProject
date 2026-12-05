@@ -86,8 +86,12 @@ public class QualityDataBuilder<T, B extends Builder<T>> {
 
     public QualityDataBuilder<T, B> addStringList(@NonNull List<String> values, String errorMessage, BiConsumer<B, List<String>> action) {
         Preconditions.checkNotNull(values, errorMessage);
-        QualityData<List<String>> uQualityData = QualityData.readQualityFactoredStringList(values);
-        elementBuilders.forEach((quality, builder) -> action.accept(builder, uQualityData.get(quality)));
+        addStringList(QualityData.readQualityFactoredStringList(values), action);
+        return this;
+    }
+
+    public QualityDataBuilder<T, B> addStringList(@NonNull QualityData<List<String>> values, BiConsumer<B, List<String>> action) {
+        elementBuilders.forEach((quality, builder) -> action.accept(builder, values.get(quality)));
         return this;
     }
 
@@ -95,8 +99,15 @@ public class QualityDataBuilder<T, B extends Builder<T>> {
         if (values == null) {
             return this;
         }
-        QualityData<List<String>> uQualityData = QualityData.readQualityFactoredStringList(values);
-        elementBuilders.forEach((quality, builder) -> action.accept(builder, uQualityData.get(quality)));
+        addOptionalStringList(QualityData.readQualityFactoredStringList(values), action);
+        return this;
+    }
+
+    public QualityDataBuilder<T, B> addOptionalStringList(@Nullable QualityData<List<String>> values, BiConsumer<B, List<String>> action) {
+        if (values == null) {
+            return this;
+        }
+        elementBuilders.forEach((quality, builder) -> action.accept(builder, values.get(quality)));
         return this;
     }
 
@@ -104,8 +115,15 @@ public class QualityDataBuilder<T, B extends Builder<T>> {
         if (values == null) {
             return this;
         }
-        QualityData<List<String>> uQualityData = QualityData.readQualityFactoredStringList(values);
-        elementBuilders.forEach((quality, builder) -> action.accept(builder, uQualityData.get(quality)
+        addOptionalList(QualityData.readQualityFactoredStringList(values), uMapper, action);
+        return this;
+    }
+
+    public <U> QualityDataBuilder<T, B> addOptionalList(@Nullable QualityData<List<String>> values, Function<String, U> uMapper, BiConsumer<B, List<U>> action) {
+        if (values == null) {
+            return this;
+        }
+        elementBuilders.forEach((quality, builder) -> action.accept(builder, values.get(quality)
                 .stream()
                 .map(uMapper)
                 .filter(Objects::nonNull)
