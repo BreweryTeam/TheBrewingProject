@@ -100,6 +100,7 @@ public class BukkitRecipeResultReader implements RecipeResultReader<ItemStack> {
                 BukkitRecipeResult.Builder::cooldownSeconds
         );
         qualityDataBuilder.addOptionalString(configurationSection.getString("potion-attributes.cooldown-group"), BukkitRecipeResult.Builder::cooldownGroup);
+        qualityDataBuilder.addOptionalString(configurationSection.getString("potion-attributes.custom-data"), BukkitRecipeResult.Builder::customData);
         qualityDataBuilder.add(getRecipeEffects(configurationSection, context), BukkitRecipeResult.Builder::recipeEffects);
         return qualityDataBuilder.build();
     }

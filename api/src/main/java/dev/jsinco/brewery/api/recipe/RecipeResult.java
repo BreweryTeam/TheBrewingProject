@@ -158,6 +158,11 @@ public interface RecipeResult<I> {
     @Nullable Key cooldownGroup();
 
     /**
+     * @return Contents of the {@code minecraft:custom_data} component in SNBT format
+     */
+    @Nullable String customData();
+
+    /**
      * @return The recipe effects of the recipe result
      */
     RecipeEffects recipeEffects();
