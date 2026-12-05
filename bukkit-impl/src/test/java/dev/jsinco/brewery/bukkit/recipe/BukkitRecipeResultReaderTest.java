@@ -56,6 +56,7 @@ class BukkitRecipeResultReaderTest {
               item-model: "minecraft:bad/minecraft:good/minecraft:excellent"
               glint: "false/true/true"
               lore:
+                - All Lore
                 - +Bad Lore
                 - ++Good Lore
                 - +++Excellent Lore
@@ -77,7 +78,7 @@ class BukkitRecipeResultReaderTest {
             assertEquals(100, r.customModelData());
             assertEquals(NamespacedKey.fromString("minecraft:bad"), r.itemModel());
             assertFalse(r.glint());
-            assertEquals(List.of("Bad Lore"), r.lore());
+            assertEquals(List.of("All Lore", "Bad Lore"), r.lore());
             assertFalse(r.appendBrewInfoLore());
         });
 
@@ -87,7 +88,7 @@ class BukkitRecipeResultReaderTest {
             assertEquals(200, r.customModelData());
             assertEquals(NamespacedKey.fromString("minecraft:good"), r.itemModel());
             assertTrue(r.glint());
-            assertEquals(List.of("Good Lore"), r.lore());
+            assertEquals(List.of("All Lore", "Good Lore"), r.lore());
             assertTrue(r.appendBrewInfoLore());
         });
 
@@ -97,7 +98,7 @@ class BukkitRecipeResultReaderTest {
             assertEquals(300, r.customModelData());
             assertEquals(NamespacedKey.fromString("minecraft:excellent"), r.itemModel());
             assertTrue(r.glint());
-            assertEquals(List.of("Excellent Lore"), r.lore());
+            assertEquals(List.of("All Lore", "Excellent Lore"), r.lore());
             assertFalse(r.appendBrewInfoLore());
         });
 
@@ -272,6 +273,78 @@ class BukkitRecipeResultReaderTest {
         assertNull(result.get(BrewQuality.BAD).itemModel());
         assertNull(result.get(BrewQuality.GOOD).itemModel());
         assertEquals(NamespacedKey.fromString("minecraft:excellent"), result.get(BrewQuality.EXCELLENT).itemModel());
+    }
+
+    @Test
+    void readRecipeResults_qualitySpecificLists() throws IOException {
+        ConfigurationSection section = createConfig("""
+            potion-attributes:
+              name: "Sample Brew"
+              color: "RED"
+              lore:
+                - +Bad Lore
+                - ++Good Lore
+                - +++Excellent Lore
+            """);
+
+        QualityData<RecipeResult<ItemStack>> result = new BukkitRecipeResultReader().readRecipeResults(section);
+        assertEquals(List.of("Bad Lore"), result.get(BrewQuality.BAD).lore());
+        assertEquals(List.of("Good Lore"), result.get(BrewQuality.GOOD).lore());
+        assertEquals(List.of("Excellent Lore"), result.get(BrewQuality.EXCELLENT).lore());
+    }
+
+    @Test
+    void readRecipeResults_qualitySpecificLists_value() throws IOException {
+        ConfigurationSection section = createConfig("""
+            potion-attributes:
+              name: "Sample Brew"
+              color: "RED"
+              lore: "Bad Lore/Good Lore/Excellent Lore"
+            """);
+
+        QualityData<RecipeResult<ItemStack>> result = new BukkitRecipeResultReader().readRecipeResults(section);
+        assertEquals(List.of("Bad Lore"), result.get(BrewQuality.BAD).lore());
+        assertEquals(List.of("Good Lore"), result.get(BrewQuality.GOOD).lore());
+        assertEquals(List.of("Excellent Lore"), result.get(BrewQuality.EXCELLENT).lore());
+    }
+
+    @Test
+    void readRecipeResults_qualitySpecificLists_object() throws IOException {
+        ConfigurationSection section = createConfig("""
+            potion-attributes:
+              name: "Sample Brew"
+              color: "RED"
+              lore:
+                bad: "Bad Lore"
+                good: "Good Lore"
+                excellent: "Excellent Lore"
+            """);
+
+        QualityData<RecipeResult<ItemStack>> result = new BukkitRecipeResultReader().readRecipeResults(section);
+        assertEquals(List.of("Bad Lore"), result.get(BrewQuality.BAD).lore());
+        assertEquals(List.of("Good Lore"), result.get(BrewQuality.GOOD).lore());
+        assertEquals(List.of("Excellent Lore"), result.get(BrewQuality.EXCELLENT).lore());
+    }
+
+    @Test
+    void readRecipeResults_qualitySpecificLists_lists() throws IOException {
+        ConfigurationSection section = createConfig("""
+            potion-attributes:
+              name: "Sample Brew"
+              color: "RED"
+              lore:
+                bad:
+                  - "Bad Lore"
+                good:
+                  - "Good Lore"
+                excellent:
+                  - "Excellent Lore"
+            """);
+
+        QualityData<RecipeResult<ItemStack>> result = new BukkitRecipeResultReader().readRecipeResults(section);
+        assertEquals(List.of("Bad Lore"), result.get(BrewQuality.BAD).lore());
+        assertEquals(List.of("Good Lore"), result.get(BrewQuality.GOOD).lore());
+        assertEquals(List.of("Excellent Lore"), result.get(BrewQuality.EXCELLENT).lore());
     }
 
     @Test

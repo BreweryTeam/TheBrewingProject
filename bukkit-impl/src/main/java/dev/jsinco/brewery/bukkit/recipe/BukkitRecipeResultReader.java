@@ -38,7 +38,7 @@ public class BukkitRecipeResultReader implements RecipeResultReader<ItemStack> {
                 BukkitRecipeResult.Builder::itemModel
         );
         qualityDataBuilder.addOptionalStringList(
-                configurationSection.getStringList("potion-attributes.lore"),
+                parseOptionalQFL(configurationSection, "potion-attributes.lore"),
                 BukkitRecipeResult.Builder::lore
         );
         qualityDataBuilder.addOptional(
@@ -153,20 +153,11 @@ public class BukkitRecipeResultReader implements RecipeResultReader<ItemStack> {
     }
 
     private static <T> QualityData<List<T>> getCustomModelDataField(ConfigurationSection configurationSection, String fieldName, Function<String, T> mapper) {
-        if (!configurationSection.isSet(fieldName)) {
+        QualityData<List<String>> qualityData = parseOptionalQFL(configurationSection, fieldName);
+        if (qualityData == null) {
             return QualityData.equalValued(Collections.emptyList());
-        } else if (configurationSection.isConfigurationSection(fieldName)) {
-            return parseRequiredQFV(configurationSection, fieldName).map(s -> List.of(mapper.apply(s)));
-        } else if (configurationSection.isList(fieldName)) {
-            List<String> stringList = configurationSection.getStringList(fieldName);
-            return QualityData.readQualityFactoredStringList(stringList).map(list -> list.stream().map(mapper).toList());
-        } else {
-            String value = configurationSection.getString(fieldName);
-            if (value == null) {
-                return QualityData.equalValued(Collections.emptyList());
-            }
-            return QualityData.readQualityFactoredString(value).map(s -> List.of(mapper.apply(s)));
         }
+        return qualityData.map(list -> list.stream().map(mapper).toList());
     }
 
     private static QualityData<RecipeEffectsImpl> getRecipeEffects(ConfigurationSection configurationSection) {
@@ -174,8 +165,8 @@ public class BukkitRecipeResultReader implements RecipeResultReader<ItemStack> {
         qualityDataBuilder.addOptionalString(parseOptionalQFV(configurationSection, "messages.action-bar"), RecipeEffectsImpl.Builder::actionBar);
         qualityDataBuilder.addOptionalString(parseOptionalQFV(configurationSection, "messages.title"), RecipeEffectsImpl.Builder::title);
         qualityDataBuilder.addOptionalString(parseOptionalQFV(configurationSection, "messages.message"), RecipeEffectsImpl.Builder::message);
-        qualityDataBuilder.addOptionalList(configurationSection.getStringList("effects"), BukkitRecipeResultReader::getEffect, RecipeEffectsImpl.Builder::effects);
-        qualityDataBuilder.addOptionalList(configurationSection.getStringList("events"), EventData::deserialize, RecipeEffectsImpl.Builder::eventData);
+        qualityDataBuilder.addOptionalList(parseOptionalQFL(configurationSection, "effects"), BukkitRecipeResultReader::getEffect, RecipeEffectsImpl.Builder::effects);
+        qualityDataBuilder.addOptionalList(parseOptionalQFL(configurationSection, "events"), EventData::deserialize, RecipeEffectsImpl.Builder::eventData);
         qualityDataBuilder.add(parseModifiers(configurationSection), RecipeEffectsImpl.Builder::addModifiers);
         return qualityDataBuilder.build();
     }
@@ -254,6 +245,30 @@ public class BukkitRecipeResultReader implements RecipeResultReader<ItemStack> {
             });
         }
         return QualityData.readQualityFactoredString(config.getString(fieldName));
+    }
+
+    private static @Nullable QualityData<List<String>> parseOptionalQFL(ConfigurationSection config, String fieldName) {
+        if (!config.isSet(fieldName)) {
+            return QualityData.equalValued(Collections.emptyList());
+        }
+        if (config.isConfigurationSection(fieldName)) {
+            ConfigurationSection section = config.getConfigurationSection(fieldName);
+            return QualityData.fromValueMapper(quality -> {
+                String qualityKey = quality.toString().toLowerCase(Locale.ROOT);
+                if (!section.isSet(qualityKey)) {
+                    return List.of();
+                }
+                if (section.isList(qualityKey)) {
+                    return section.getStringList(qualityKey);
+                }
+                return List.of(section.getString(qualityKey));
+            });
+        }
+        if (config.isList(fieldName)) {
+            return QualityData.readQualityFactoredStringList(config.getStringList(fieldName));
+        }
+        QualityData<String> qualityData = parseOptionalQFV(config, fieldName);
+        return qualityData != null ? qualityData.map(List::of) : null;
     }
 
 }
