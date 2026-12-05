@@ -1054,6 +1054,47 @@ class BukkitRecipeResultReaderTest {
         }
     }
 
+    @Test
+    void readRecipeResults_customData() throws IOException {
+        ConfigurationSection section = createConfig("""
+            potion-attributes:
+              name: "Test"
+              color: "BLUE"
+              custom-data: "{smithed:{ignore:{crafting:1b}}}"
+            """);
+        QualityData<RecipeResult<ItemStack>> result = new BukkitRecipeResultReader().readRecipeResults(section);
+        for (BrewQuality q : BrewQuality.values()) {
+            assertEquals("{smithed:{ignore:{crafting:1b}}}", result.get(q).customData());
+        }
+    }
+
+    @Test
+    void readRecipeResults_customData_qualityFactored() throws IOException {
+        ConfigurationSection section = createConfig("""
+            potion-attributes:
+              name: "Test"
+              color: "BLUE"
+              custom-data: "//{smithed:{ignore:{crafting:1b}}}"
+            """);
+        QualityData<RecipeResult<ItemStack>> result = new BukkitRecipeResultReader().readRecipeResults(section);
+        assertNull(result.get(BrewQuality.BAD).customData());
+        assertNull(result.get(BrewQuality.GOOD).customData());
+        assertEquals("{smithed:{ignore:{crafting:1b}}}", result.get(BrewQuality.EXCELLENT).customData());
+    }
+
+    @Test
+    void readRecipeResults_customData_omitted() throws IOException {
+        ConfigurationSection section = createConfig("""
+            potion-attributes:
+              name: "Test"
+              color: "BLUE"
+            """);
+        QualityData<RecipeResult<ItemStack>> result = new BukkitRecipeResultReader().readRecipeResults(section);
+        for (BrewQuality q : BrewQuality.values()) {
+            assertNull(result.get(q).customData());
+        }
+    }
+
     private static ConfigurationSection createConfig(String yaml) throws IOException {
         File tempFile = File.createTempFile("test", ".yml");
         tempFile.deleteOnExit();

@@ -89,6 +89,8 @@ public class BukkitRecipeResult implements RecipeResult<ItemStack> {
     private final @Nullable Float cooldownSeconds;
     private final @Nullable NamespacedKey cooldownGroup;
 
+    private final @Nullable String customData;
+
     private BukkitRecipeResult(Builder builder) {
         this.glint = builder.glint;
         this.customModelData = builder.customModelData;
@@ -110,6 +112,7 @@ public class BukkitRecipeResult implements RecipeResult<ItemStack> {
         this.tooltipStyle = builder.tooltipStyle;
         this.cooldownSeconds = builder.cooldownSeconds;
         this.cooldownGroup = builder.cooldownGroup;
+        this.customData = builder.customData;
     }
 
     @Override
@@ -205,6 +208,9 @@ public class BukkitRecipeResult implements RecipeResult<ItemStack> {
         }
         if (cooldownSeconds != null) {
             itemStack.setData(DataComponentTypes.USE_COOLDOWN, UseCooldown.useCooldown(cooldownSeconds).cooldownGroup(cooldownGroup).build());
+        }
+        if (customData != null) {
+            DataComponentUtil.mergeCustomData(itemStack, customData);
         }
         recipeEffects().applyTo(itemStack);
         itemStack.setData(DataComponentTypes.POTION_CONTENTS, PotionContents.potionContents()
@@ -448,6 +454,11 @@ public class BukkitRecipeResult implements RecipeResult<ItemStack> {
     }
 
     @Override
+    public @Nullable String customData() {
+        return customData;
+    }
+
+    @Override
     public RecipeEffectsImpl recipeEffects() {
         return recipeEffects;
     }
@@ -479,6 +490,7 @@ public class BukkitRecipeResult implements RecipeResult<ItemStack> {
         private @Nullable NamespacedKey tooltipStyle;
         private @Nullable Float cooldownSeconds;
         private @Nullable NamespacedKey cooldownGroup;
+        private @Nullable String customData;
 
         public Builder glint(boolean glint) {
             this.glint = glint;
@@ -632,6 +644,11 @@ public class BukkitRecipeResult implements RecipeResult<ItemStack> {
             } else {
                 this.cooldownGroup = null;
             }
+            return this;
+        }
+
+        public Builder customData(@Nullable String customData) {
+            this.customData = customData;
             return this;
         }
 
