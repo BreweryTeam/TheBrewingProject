@@ -211,6 +211,70 @@ class BukkitRecipeResultReaderTest {
     }
 
     @Test
+    void readRecipeResults_qualitySpecificValues_object_required() throws IOException {
+        ConfigurationSection section = createConfig("""
+            potion-attributes:
+              name:
+                bad: "Bad Brew"
+                good: "Good Brew"
+                excellent: "Excellent Brew"
+              color: "RED"
+            """);
+
+        QualityData<RecipeResult<ItemStack>> result = new BukkitRecipeResultReader().readRecipeResults(section);
+        assertEquals("Bad Brew", result.get(BrewQuality.BAD).name());
+        assertEquals("Good Brew", result.get(BrewQuality.GOOD).name());
+        assertEquals("Excellent Brew", result.get(BrewQuality.EXCELLENT).name());
+    }
+
+    @Test
+    void readRecipeResults_qualitySpecificValues_object_requiredUnset() throws IOException {
+        ConfigurationSection section = createConfig("""
+            potion-attributes:
+              name:
+                bad: "Bad Brew"
+                good: "Good Brew"
+              color: "RED"
+            """);
+
+        assertThrows(Exception.class, () -> new BukkitRecipeResultReader().readRecipeResults(section));
+    }
+
+    @Test
+    void readRecipeResults_qualitySpecificValues_object_optional() throws IOException {
+        ConfigurationSection section = createConfig("""
+            potion-attributes:
+              name: "Sample Brew"
+              color: "RED"
+              item-model:
+                bad: "minecraft:bad"
+                good: "minecraft:good"
+                excellent: "minecraft:excellent"
+            """);
+
+        QualityData<RecipeResult<ItemStack>> result = new BukkitRecipeResultReader().readRecipeResults(section);
+        assertEquals(NamespacedKey.fromString("minecraft:bad"), result.get(BrewQuality.BAD).itemModel());
+        assertEquals(NamespacedKey.fromString("minecraft:good"), result.get(BrewQuality.GOOD).itemModel());
+        assertEquals(NamespacedKey.fromString("minecraft:excellent"), result.get(BrewQuality.EXCELLENT).itemModel());
+    }
+
+    @Test
+    void readRecipeResults_qualitySpecificValues_object_optionalUnset() throws IOException {
+        ConfigurationSection section = createConfig("""
+            potion-attributes:
+              name: "Sample Brew"
+              color: "RED"
+              item-model:
+                excellent: "minecraft:excellent"
+            """);
+
+        QualityData<RecipeResult<ItemStack>> result = new BukkitRecipeResultReader().readRecipeResults(section);
+        assertNull(result.get(BrewQuality.BAD).itemModel());
+        assertNull(result.get(BrewQuality.GOOD).itemModel());
+        assertEquals(NamespacedKey.fromString("minecraft:excellent"), result.get(BrewQuality.EXCELLENT).itemModel());
+    }
+
+    @Test
     void readRecipeResults_noEffectsOrModifiers() throws IOException {
         ConfigurationSection section = createConfig("""
             potion-attributes:
@@ -1075,6 +1139,21 @@ class BukkitRecipeResultReaderTest {
               name: "Test"
               color: "BLUE"
               custom-data: "//{smithed:{ignore:{crafting:1b}}}"
+            """);
+        QualityData<RecipeResult<ItemStack>> result = new BukkitRecipeResultReader().readRecipeResults(section);
+        assertNull(result.get(BrewQuality.BAD).customData());
+        assertNull(result.get(BrewQuality.GOOD).customData());
+        assertEquals("{smithed:{ignore:{crafting:1b}}}", result.get(BrewQuality.EXCELLENT).customData());
+    }
+
+    @Test
+    void readRecipeResults_customData_qualityFactoredObject() throws IOException {
+        ConfigurationSection section = createConfig("""
+            potion-attributes:
+              name: "Test"
+              color: "BLUE"
+              custom-data:
+                excellent: "{smithed:{ignore:{crafting:1b}}}"
             """);
         QualityData<RecipeResult<ItemStack>> result = new BukkitRecipeResultReader().readRecipeResults(section);
         assertNull(result.get(BrewQuality.BAD).customData());

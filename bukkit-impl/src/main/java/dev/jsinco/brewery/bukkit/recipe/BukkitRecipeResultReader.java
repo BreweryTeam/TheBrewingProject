@@ -29,72 +29,101 @@ public class BukkitRecipeResultReader implements RecipeResultReader<ItemStack> {
     @Override
     public QualityData<RecipeResult<ItemStack>> readRecipeResults(ConfigurationSection configurationSection) {
         QualityDataBuilder<RecipeResult<ItemStack>, BukkitRecipeResult.Builder> qualityDataBuilder = new QualityDataBuilder<>(BukkitRecipeResult.Builder::new);
-        qualityDataBuilder.addOptional(getCustomModelData(configurationSection), BukkitRecipeResult.Builder::customModelData);
-        qualityDataBuilder.addOptionalString(configurationSection.getString("potion-attributes.item-model"), BukkitRecipeResult.Builder::itemModel);
-        qualityDataBuilder.addOptionalStringList(configurationSection.getStringList("potion-attributes.lore"), BukkitRecipeResult.Builder::lore);
-        qualityDataBuilder.addOptional(configurationSection.getString("potion-attributes.glint"), Boolean::parseBoolean, BukkitRecipeResult.Builder::glint);
+        qualityDataBuilder.addOptional(
+                getCustomModelData(configurationSection),
+                BukkitRecipeResult.Builder::customModelData
+        );
+        qualityDataBuilder.addOptionalString(
+                parseOptionalQFV(configurationSection, "potion-attributes.item-model"),
+                BukkitRecipeResult.Builder::itemModel
+        );
+        qualityDataBuilder.addOptionalStringList(
+                configurationSection.getStringList("potion-attributes.lore"),
+                BukkitRecipeResult.Builder::lore
+        );
+        qualityDataBuilder.addOptional(
+                parseOptionalQFV(configurationSection, "potion-attributes.glint"),
+                Boolean::parseBoolean,
+                BukkitRecipeResult.Builder::glint
+        );
         qualityDataBuilder.addString(
-                configurationSection.getString("potion-attributes.name"),
-                "Expected field 'potion-attributes.name'!",
+                parseRequiredQFV(configurationSection, "potion-attributes.name"),
                 BukkitRecipeResult.Builder::name
         );
         qualityDataBuilder.add(
-                configurationSection.getString("potion-attributes.color"),
-                "Expected field 'potion-attributes.color'!",
+                parseRequiredQFV(configurationSection, "potion-attributes.color"),
                 ColorUtil::parseColorString,
                 BukkitRecipeResult.Builder::color
         );
         qualityDataBuilder.addOptional(
-                configurationSection.getString("potion-attributes.append-brew-info-lore"),
+                parseOptionalQFV(configurationSection, "potion-attributes.append-brew-info-lore"),
                 Boolean::parseBoolean,
                 BukkitRecipeResult.Builder::appendBrewInfoLore
         );
-        qualityDataBuilder.addOptionalString(configurationSection.getString("potion-attributes.custom-id"), BukkitRecipeResult.Builder::customId);
+        qualityDataBuilder.addOptionalString(
+                parseOptionalQFV(configurationSection, "potion-attributes.custom-id"),
+                BukkitRecipeResult.Builder::customId
+        );
         qualityDataBuilder.addOptional(
-                configurationSection.getString("potion-attributes.consume-seconds"),
+                parseOptionalQFV(configurationSection, "potion-attributes.consume-seconds"),
                 Float::parseFloat,
                 BukkitRecipeResult.Builder::consumeSeconds
         );
         qualityDataBuilder.addOptional(
-                configurationSection.getString("potion-attributes.consume-animation"),
+                parseOptionalQFV(configurationSection, "potion-attributes.consume-animation"),
                 BrewConsumeAnimation::valueOf,
                 BukkitRecipeResult.Builder::consumeAnimation
         );
-        qualityDataBuilder.addOptionalString(configurationSection.getString("potion-attributes.consume-sound"), BukkitRecipeResult.Builder::consumeSound);
+        qualityDataBuilder.addOptionalString(
+                parseOptionalQFV(configurationSection, "potion-attributes.consume-sound"),
+                BukkitRecipeResult.Builder::consumeSound
+        );
         qualityDataBuilder.addOptional(
-                configurationSection.getString("potion-attributes.consume-particles"),
+                parseOptionalQFV(configurationSection, "potion-attributes.consume-particles"),
                 s -> Boolean.parseBoolean(s) ? TriState.TRUE : TriState.FALSE,
                 BukkitRecipeResult.Builder::consumeParticles
         );
         qualityDataBuilder.addOptional(
-                configurationSection.getString("potion-attributes.can-sprint"),
+                parseOptionalQFV(configurationSection, "potion-attributes.can-sprint"),
                 s -> Boolean.parseBoolean(s) ? TriState.TRUE : TriState.FALSE,
                 BukkitRecipeResult.Builder::canSprint
         );
         qualityDataBuilder.addOptional(
-                configurationSection.getString("potion-attributes.speed-multiplier"),
+                parseOptionalQFV(configurationSection, "potion-attributes.speed-multiplier"),
                 Float::parseFloat,
                 BukkitRecipeResult.Builder::speedMultiplier
         );
         qualityDataBuilder.addOptional(
-                configurationSection.getString("potion-attributes.interact-vibrations"),
+                parseOptionalQFV(configurationSection, "potion-attributes.interact-vibrations"),
                 s -> Boolean.parseBoolean(s) ? TriState.TRUE : TriState.FALSE,
                 BukkitRecipeResult.Builder::interactVibrations
         );
         qualityDataBuilder.addOptional(
-                configurationSection.getString("potion-attributes.rarity"),
+                parseOptionalQFV(configurationSection, "potion-attributes.rarity"),
                 BrewRarity::valueOf,
                 BukkitRecipeResult.Builder::rarity
         );
-        qualityDataBuilder.addOptionalString(configurationSection.getString("potion-attributes.tooltip-style"), BukkitRecipeResult.Builder::tooltipStyle);
+        qualityDataBuilder.addOptionalString(
+                parseOptionalQFV(configurationSection, "potion-attributes.tooltip-style"),
+                BukkitRecipeResult.Builder::tooltipStyle
+        );
         qualityDataBuilder.addOptional(
-                configurationSection.getString("potion-attributes.cooldown-seconds"),
+                parseOptionalQFV(configurationSection, "potion-attributes.cooldown-seconds"),
                 Float::parseFloat,
                 BukkitRecipeResult.Builder::cooldownSeconds
         );
-        qualityDataBuilder.addOptionalString(configurationSection.getString("potion-attributes.cooldown-group"), BukkitRecipeResult.Builder::cooldownGroup);
-        qualityDataBuilder.addOptionalString(configurationSection.getString("potion-attributes.custom-data"), BukkitRecipeResult.Builder::customData);
-        qualityDataBuilder.add(getRecipeEffects(configurationSection), BukkitRecipeResult.Builder::recipeEffects);
+        qualityDataBuilder.addOptionalString(
+                parseOptionalQFV(configurationSection, "potion-attributes.cooldown-group"),
+                BukkitRecipeResult.Builder::cooldownGroup
+        );
+        qualityDataBuilder.addOptionalString(
+                parseOptionalQFV(configurationSection, "potion-attributes.custom-data"),
+                BukkitRecipeResult.Builder::customData
+        );
+        qualityDataBuilder.add(
+                getRecipeEffects(configurationSection),
+                BukkitRecipeResult.Builder::recipeEffects
+        );
         return qualityDataBuilder.build();
     }
 
@@ -126,6 +155,8 @@ public class BukkitRecipeResultReader implements RecipeResultReader<ItemStack> {
     private static <T> QualityData<List<T>> getCustomModelDataField(ConfigurationSection configurationSection, String fieldName, Function<String, T> mapper) {
         if (!configurationSection.isSet(fieldName)) {
             return QualityData.equalValued(Collections.emptyList());
+        } else if (configurationSection.isConfigurationSection(fieldName)) {
+            return parseRequiredQFV(configurationSection, fieldName).map(s -> List.of(mapper.apply(s)));
         } else if (configurationSection.isList(fieldName)) {
             List<String> stringList = configurationSection.getStringList(fieldName);
             return QualityData.readQualityFactoredStringList(stringList).map(list -> list.stream().map(mapper).toList());
@@ -140,9 +171,9 @@ public class BukkitRecipeResultReader implements RecipeResultReader<ItemStack> {
 
     private static QualityData<RecipeEffectsImpl> getRecipeEffects(ConfigurationSection configurationSection) {
         QualityDataBuilder<RecipeEffectsImpl, RecipeEffectsImpl.Builder> qualityDataBuilder = new QualityDataBuilder<>(RecipeEffectsImpl.Builder::new);
-        qualityDataBuilder.addOptionalString(configurationSection.getString("messages.action-bar"), RecipeEffectsImpl.Builder::actionBar);
-        qualityDataBuilder.addOptionalString(configurationSection.getString("messages.title"), RecipeEffectsImpl.Builder::title);
-        qualityDataBuilder.addOptionalString(configurationSection.getString("messages.message"), RecipeEffectsImpl.Builder::message);
+        qualityDataBuilder.addOptionalString(parseOptionalQFV(configurationSection, "messages.action-bar"), RecipeEffectsImpl.Builder::actionBar);
+        qualityDataBuilder.addOptionalString(parseOptionalQFV(configurationSection, "messages.title"), RecipeEffectsImpl.Builder::title);
+        qualityDataBuilder.addOptionalString(parseOptionalQFV(configurationSection, "messages.message"), RecipeEffectsImpl.Builder::message);
         qualityDataBuilder.addOptionalList(configurationSection.getStringList("effects"), BukkitRecipeResultReader::getEffect, RecipeEffectsImpl.Builder::effects);
         qualityDataBuilder.addOptionalList(configurationSection.getStringList("events"), EventData::deserialize, RecipeEffectsImpl.Builder::eventData);
         qualityDataBuilder.add(parseModifiers(configurationSection), RecipeEffectsImpl.Builder::addModifiers);
@@ -189,6 +220,40 @@ public class BukkitRecipeResultReader implements RecipeResultReader<ItemStack> {
             }
         }
         return new RecipeEffectImpl(type, durationBounds, amplifierBounds);
+    }
+
+    private static @Nullable QualityData<String> parseOptionalQFV(ConfigurationSection config, String fieldName) {
+        if (!config.isSet(fieldName)) {
+            return null;
+        }
+        if (config.isConfigurationSection(fieldName)) {
+            ConfigurationSection section = config.getConfigurationSection(fieldName);
+            return QualityData.fromValueMapper(quality -> {
+                String qualityKey = quality.toString().toLowerCase(Locale.ROOT);
+                if (!section.isSet(qualityKey)) {
+                    return "";
+                }
+                return section.getString(qualityKey);
+            });
+        }
+        return QualityData.readQualityFactoredString(config.getString(fieldName));
+    }
+
+    private static QualityData<String> parseRequiredQFV(ConfigurationSection config, String fieldName) {
+        if (!config.isSet(fieldName)) {
+            throw new IllegalArgumentException("Expected field '" + fieldName + "'!");
+        }
+        if (config.isConfigurationSection(fieldName)) {
+            ConfigurationSection section = config.getConfigurationSection(fieldName);
+            return QualityData.fromValueMapper(quality -> {
+                String qualityKey = quality.toString().toLowerCase(Locale.ROOT);
+                if (!section.isSet(qualityKey)) {
+                    throw new IllegalArgumentException("Expected field '" + fieldName + "." + qualityKey + "'!");
+                }
+                return section.getString(qualityKey);
+            });
+        }
+        return QualityData.readQualityFactoredString(config.getString(fieldName));
     }
 
 }
