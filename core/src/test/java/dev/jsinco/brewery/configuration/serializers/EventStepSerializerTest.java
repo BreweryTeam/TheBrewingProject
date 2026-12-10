@@ -5,6 +5,7 @@ import dev.jsinco.brewery.api.event.EventStepProperty;
 import dev.jsinco.brewery.api.event.step.Damage;
 import dev.jsinco.brewery.api.event.step.Heal;
 import dev.jsinco.brewery.api.event.step.SendCommand;
+import dev.jsinco.brewery.api.event.step.SetHealth;
 import dev.jsinco.brewery.api.event.step.Teleport;
 import dev.jsinco.brewery.api.vector.BreweryLocation;
 import dev.jsinco.brewery.configuration.DrunkenModifierSection;
@@ -199,6 +200,51 @@ class EventStepSerializerTest {
         Map<String, Object> map = new HashMap<>();
         map.put("heal", 1);
         map.put("reason", "NONE");
+        assertThrows(Exception.class, () -> deserialize(map));
+    }
+
+    @Test
+    void serialize_setHealth() {
+        SetHealth setHealth = new SetHealth(10.0, false, true);
+        Map<String, Object> serialized = serialize(setHealth);
+
+        assertEquals(10.0, serialized.get("set-health"));
+        assertEquals(false, serialized.get("percent"));
+        assertEquals(true, serialized.get("include-absorption"));
+    }
+
+    @Test
+    void setHealth() {
+        Map<String, Object> map = new HashMap<>();
+        map.put("set-health", 10.0);
+        EventStep eventStep = deserialize(map);
+
+        assertEquals(1, eventStep.properties().size());
+        assertEvent(eventStep, SetHealth.class, event -> {
+            assertEquals(10.0, event.health());
+        });
+    }
+
+    @Test
+    void setHealth_percent() {
+        Map<String, Object> map = new HashMap<>();
+        map.put("set-health", 10.0);
+        map.put("percent", true);
+        map.put("include-absorption", false);
+        EventStep eventStep = deserialize(map);
+
+        assertEquals(1, eventStep.properties().size());
+        assertEvent(eventStep, SetHealth.class, event -> {
+            assertEquals(10.0, event.health());
+            assertTrue(event.percent());
+            assertFalse(event.includeAbsorption());
+        });
+    }
+
+    @Test
+    void setHealth_invalid_negative() {
+        Map<String, Object> map = new HashMap<>();
+        map.put("set-health", -1);
         assertThrows(Exception.class, () -> deserialize(map));
     }
 
