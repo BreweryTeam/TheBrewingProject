@@ -66,6 +66,18 @@ public class EventStepSerializer implements ObjectSerializer<EventStep> {
                 case Teleport teleport -> Map.of(
                         "location", teleport.location()
                 );
+                case Damage damage -> Map.of(
+                        "damage", damage.damage(),
+                        "percent", damage.percent(),
+                        "include-absorption", damage.includeAbsorption(),
+                        "damage-type", damage.damageType()
+                );
+                case Heal heal -> Map.of(
+                        "heal", heal.heal(),
+                        "percent", heal.percent(),
+                        "include-absorption", heal.includeAbsorption(),
+                        "reason", heal.reason()
+                );
                 case IntegrationEvent integrationEvent -> Map.of("integration-event", integrationEvent);
                 case WaitStep waitStep -> Map.of("wait-duration", TimeUtil.minimalString(waitStep.durationTicks()));
                 default -> throw new IllegalArgumentException("Unsupported event step: " + property);

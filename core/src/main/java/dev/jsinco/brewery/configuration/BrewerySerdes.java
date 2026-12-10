@@ -22,6 +22,7 @@ public final class BrewerySerdes {
             .add(new IntervalSerializer())
             .add(new LocaleSerializer())
             .add(new MinutesDurationSerializer())
+            .add(new TicksDurationSerializer())
             .add(new ModifierDisplaySerializer())
             .add(new ModifierExpressionSerializer())
             .add(new ModifierTooltipSerializer())

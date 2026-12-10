@@ -13,6 +13,7 @@ import eu.okaeri.configs.configurer.InMemoryConfigurer;
 import eu.okaeri.configs.schema.GenericsDeclaration;
 import eu.okaeri.configs.serdes.DeserializationData;
 import eu.okaeri.configs.serdes.ObjectSerializer;
+import eu.okaeri.configs.serdes.SerializationData;
 import eu.okaeri.configs.serdes.SerdesContext;
 import net.kyori.adventure.key.Key;
 import org.junit.jupiter.api.BeforeAll;
@@ -32,6 +33,7 @@ class EventStepSerializerTest {
     private static final InMemoryConfigurer configurer = new InMemoryConfigurer();
     private static final ObjectSerializer<EventStep> serializer = new EventStepSerializer();
     private static final SerdesContext serdesContext = SerdesContext.of(configurer);
+    private static final SerializationData serializationData = new SerializationData(configurer, serdesContext);
 
     @BeforeAll
     public static void setup() throws IOException {
@@ -58,6 +60,17 @@ class EventStepSerializerTest {
         assertEvent(eventStep, Teleport.class, event -> {
             assertEquals(new BreweryLocation.Uncompiled(1, 2, 3, "world"), event.location());
         });
+    }
+
+    @Test
+    void serialize_damage() {
+        Damage damage = new Damage(1.5, false, true, Damage.DEFAULT_DAMAGE_TYPE);
+        Map<String, Object> serialized = serialize(damage);
+
+        assertEquals(1.5, serialized.get("damage"));
+        assertEquals(false, serialized.get("percent"));
+        assertEquals(true, serialized.get("include-absorption"));
+        assertEquals(Damage.DEFAULT_DAMAGE_TYPE.toString(), serialized.get("damage-type"));
     }
 
     @Test
@@ -121,6 +134,17 @@ class EventStepSerializerTest {
     }
 
     @Test
+    void serialize_heal() {
+        Heal heal = new Heal(2.5, false, true, Heal.Reason.EATING);
+        Map<String, Object> serialized = serialize(heal);
+
+        assertEquals(2.5, serialized.get("heal"));
+        assertEquals(false, serialized.get("percent"));
+        assertEquals(true, serialized.get("include-absorption"));
+        assertEquals(Heal.Reason.EATING.toString(), serialized.get("reason"));
+    }
+
+    @Test
     void heal() {
         Map<String, Object> map = new HashMap<>();
         map.put("heal", 2.5);
@@ -176,6 +200,19 @@ class EventStepSerializerTest {
         map.put("heal", 1);
         map.put("reason", "NONE");
         assertThrows(Exception.class, () -> deserialize(map));
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> serialize(EventStepProperty... events) {
+        EventStep.Builder builder = new EventStep.Builder();
+        for (EventStepProperty event : events) {
+            builder.addProperty(event);
+        }
+        EventStep eventStep = builder.build();
+        serializer.serialize(eventStep, serializationData, GenericsDeclaration.of(EventStep.class));
+        Object value = serializationData.asMap().get(ObjectSerializer.VALUE);
+        assertInstanceOf(Map.class, value);
+        return (Map<String, Object>) value;
     }
 
     private static EventStep deserialize(Map<String, Object> map) {
