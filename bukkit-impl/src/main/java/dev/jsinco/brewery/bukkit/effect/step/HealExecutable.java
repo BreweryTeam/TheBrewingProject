@@ -4,11 +4,13 @@ import dev.jsinco.brewery.api.event.EventPropertyExecutable;
 import dev.jsinco.brewery.api.event.EventStepProperty;
 import dev.jsinco.brewery.api.event.step.Heal;
 import org.bukkit.Bukkit;
+import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityRegainHealthEvent;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 public class HealExecutable implements EventPropertyExecutable {
@@ -25,7 +27,15 @@ public class HealExecutable implements EventPropertyExecutable {
         if (player == null) {
             return ExecutionResult.CONTINUE;
         }
-        player.heal(heal.heal(), reason());
+        if (heal.percent()) {
+            double maxHealth = Objects.requireNonNull(player.getAttribute(Attribute.MAX_HEALTH)).getValue();
+            if (heal.includeAbsorption()) {
+                maxHealth += Objects.requireNonNull(player.getAttribute(Attribute.MAX_ABSORPTION)).getValue();
+            }
+            player.heal(heal.heal() * maxHealth, reason());
+        } else {
+            player.heal(heal.heal(), reason());
+        }
         return ExecutionResult.CONTINUE;
     }
 

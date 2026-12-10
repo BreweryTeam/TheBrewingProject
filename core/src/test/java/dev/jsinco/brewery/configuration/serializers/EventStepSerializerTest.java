@@ -148,6 +148,22 @@ class EventStepSerializerTest {
     }
 
     @Test
+    void heal_percent() {
+        Map<String, Object> map = new HashMap<>();
+        map.put("heal", 2.5);
+        map.put("percent", true);
+        map.put("include-absorption", false);
+        EventStep eventStep = deserialize(map);
+
+        assertEquals(1, eventStep.properties().size());
+        assertEvent(eventStep, Heal.class, event -> {
+            assertEquals(2.5, event.heal());
+            assertTrue(event.percent());
+            assertFalse(event.includeAbsorption());
+        });
+    }
+
+    @Test
     void heal_invalid_negative() {
         Map<String, Object> map = new HashMap<>();
         map.put("heal", -1);

@@ -155,8 +155,10 @@ public class EventStepSerializer implements ObjectSerializer<EventStep> {
         }
         if (data.containsKey("heal")) {
             double heal = data.get("heal", Double.class);
+            boolean percent = data.getOr("percent", Boolean.class, false);
+            boolean includeAbsorption = data.getOr("include-absorption", Boolean.class, true);
             Heal.Reason reason = data.getOr("reason", Heal.Reason.class, Heal.Reason.CUSTOM);
-            eventStepBuilder.addProperty(new Heal(heal, reason));
+            eventStepBuilder.addProperty(new Heal(heal, percent, includeAbsorption, reason));
         }
         Map<DrunkenModifier, Double> modifiers;
         if (data.containsKey("consume")) {
