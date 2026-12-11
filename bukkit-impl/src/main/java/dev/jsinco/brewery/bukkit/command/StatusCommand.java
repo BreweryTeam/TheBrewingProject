@@ -1,6 +1,5 @@
 package dev.jsinco.brewery.bukkit.command;
 
-import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -12,7 +11,7 @@ import dev.jsinco.brewery.api.effect.modifier.DrunkenModifier;
 import dev.jsinco.brewery.api.event.DrunkEvent;
 import dev.jsinco.brewery.api.util.Pair;
 import dev.jsinco.brewery.bukkit.TheBrewingProject;
-import dev.jsinco.brewery.bukkit.command.argument.FlaggedArgumentBuilder;
+import dev.jsinco.brewery.bukkit.command.argument.ModifierArgument;
 import dev.jsinco.brewery.bukkit.util.BukkitMessageUtil;
 import dev.jsinco.brewery.configuration.DrunkenModifierSection;
 import dev.jsinco.brewery.effect.DrunkStateImpl;
@@ -31,8 +30,7 @@ import org.bukkit.command.CommandSender;
 import org.jspecify.annotations.NonNull;
 
 import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
+import java.util.Map;
 
 public class StatusCommand {
 
@@ -109,38 +107,22 @@ public class StatusCommand {
                 .executes(StatusCommand::info));
         root.then(Commands.literal("clear")
                 .executes(StatusCommand::clear));
-        Set<FlaggedArgumentBuilder.Flag> consumeFlags = DrunkenModifierSection.modifiers().drunkenModifiers()
-                .stream()
-                .map(drunkenModifier -> new FlaggedArgumentBuilder.Flag(
-                                drunkenModifier.name(),
-                                null,
-                                List.of(new Pair<>(drunkenModifier.name(),
-                                        DoubleArgumentType.doubleArg(drunkenModifier.minValue() - drunkenModifier.maxValue(), drunkenModifier.maxValue() - drunkenModifier.minValue()))),
-                                Set.of()
-                        )
-                )
-                .collect(Collectors.toSet());
-        Set<FlaggedArgumentBuilder.Flag> setFlags = DrunkenModifierSection.modifiers().drunkenModifiers()
-                .stream()
-                .map(drunkenModifier -> new FlaggedArgumentBuilder.Flag(
-                                drunkenModifier.name(),
-                                null,
-                                List.of(new Pair<>(drunkenModifier.name(), DoubleArgumentType.doubleArg(drunkenModifier.minValue(), drunkenModifier.maxValue()))),
-                                Set.of()
-                        )
-                )
-                .collect(Collectors.toSet());
-        ArgumentBuilder<CommandSourceStack, ?> consume = Commands.literal("consume");
+
         ArgumentBuilder<CommandSourceStack, ?> set = Commands.literal("set");
-        new FlaggedArgumentBuilder(consumeFlags, StatusCommand::consume).build().forEach(consume::then);
-        new FlaggedArgumentBuilder(setFlags, StatusCommand::set).build().forEach(set::then);
-        root.then(consume);
+        root.then(Commands.literal("consume").then(Commands.argument("modifiers", new ModifierArgument())
+                .executes(StatusCommand::consume)
+        ));
+        root.then(Commands.literal("set").then(Commands.argument("modifiers", new ModifierArgument())
+                .executes(StatusCommand::set)
+        ));
         root.then(set);
     }
 
-    private static void set(CommandContext<CommandSourceStack> context, List<FlaggedArgumentBuilder.Flag> flags) throws CommandSyntaxException {
+    private static int set(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         OfflinePlayer target = BreweryCommand.getOfflinePlayer(context);
-        if (flags.isEmpty()) {
+        Map<DrunkenModifier, Double> modifiers = context.getArgument("modifiers", ModifierArgument.Output.class)
+                .value();
+        if (modifiers.isEmpty()) {
             throw MISSING_ARGUMENT.create("modifier");
         }
         DrunksManager drunksManager = TheBrewingProject.getInstance().getDrunksManager();
@@ -149,34 +131,35 @@ public class StatusCommand {
             drunkState = new DrunkStateImpl(TheBrewingProject.getInstance().getTime(), -1);
         }
         final DrunkState finalDrunkState = drunkState;
-        List<ModifierConsume> consumes = flags.stream()
-                .map(flag -> {
-                            DrunkenModifier modifier = DrunkenModifierSection.modifiers().modifier(flag.fullName());
-                            return new ModifierConsume(
-                                    modifier,
-                                    context.getArgument(flag.fullName(), Double.class) - finalDrunkState.modifierValue(modifier)
-                            );
-                        }
+        List<ModifierConsume> consumes = modifiers.entrySet().stream()
+                .map(entry -> new ModifierConsume(
+                                entry.getKey(),
+                                entry.getValue() - finalDrunkState.modifierValue(entry.getKey())
+                        )
                 )
                 .toList();
         drunksManager.consume(target.getUniqueId(), consumes);
         CommandSender sender = context.getSource().getSender();
         MessageUtil.message(sender, "tbp.command.status.set.message", compileStatusTagResolvers(target, drunksManager, consumes));
+        return 1;
     }
 
-    private static void consume(CommandContext<CommandSourceStack> context, List<FlaggedArgumentBuilder.Flag> flags) throws CommandSyntaxException {
+    private static int consume(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         OfflinePlayer target = BreweryCommand.getOfflinePlayer(context);
-        DrunksManager drunksManager = TheBrewingProject.getInstance().getDrunksManager();
-        if (flags.isEmpty()) {
+        Map<DrunkenModifier, Double> modifiers = context.getArgument("modifiers", ModifierArgument.Output.class)
+                .value();
+        if (modifiers.isEmpty()) {
             throw MISSING_ARGUMENT.create("modifier");
         }
-        List<ModifierConsume> consumes = flags.stream()
-                .map(flag -> new ModifierConsume(
-                        DrunkenModifierSection.modifiers().modifier(flag.fullName()), context.getArgument(flag.fullName(), Double.class)
+        DrunksManager drunksManager = TheBrewingProject.getInstance().getDrunksManager();
+        List<ModifierConsume> consumes = modifiers.entrySet().stream()
+                .map(entry -> new ModifierConsume(
+                        entry.getKey(), entry.getValue()
                 ))
                 .toList();
         drunksManager.consume(target.getUniqueId(), consumes);
         CommandSender sender = context.getSource().getSender();
         MessageUtil.message(sender, "tbp.command.status.consume.message", compileStatusTagResolvers(target, drunksManager, consumes));
+        return 1;
     }
 }
