@@ -17,6 +17,8 @@ public final class DataComponentUtil {
     public static final NamespacedKey EMPTY_SOUND = NamespacedKey.minecraft("intentionally_empty");
     public static final NamespacedKey DEFAULT_CONSUME_SOUND = NamespacedKey.minecraft("entity.generic.eat");
 
+    private static boolean sentCustomDataWarning = false;
+
     public static Consumable.Builder defaultConsumable() {
         return TheBrewingProject.getInstance().getServerVersion().isAtLeast(Version.V26_4)
                 ? Consumable.consumable().sound(DEFAULT_CONSUME_SOUND)
@@ -56,7 +58,12 @@ public final class DataComponentUtil {
      */
     public static void mergeCustomData(ItemStack itemStack, String customData) {
         if (!NBT_API_ENABLED) {
-            Logger.logWarn("Setting custom_data requires the NBT-API plugin");
+            if (!sentCustomDataWarning) {
+                Logger.logWarn("Setting custom_data requires the NBT-API plugin");
+                Logger.logWarn("https://modrinth.com/plugin/nbtapi");
+                sentCustomDataWarning = true;
+            }
+            return;
         }
         NBTUtil.mergeCustomData(itemStack, customData);
     }
