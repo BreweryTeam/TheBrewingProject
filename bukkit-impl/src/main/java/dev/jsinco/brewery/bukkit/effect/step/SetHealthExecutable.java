@@ -12,13 +12,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
-public class SetHealthExecutable implements EventPropertyExecutable {
-
-    private final SetHealth setHealth;
-
-    public SetHealthExecutable(SetHealth setHealth) {
-        this.setHealth = setHealth;
-    }
+public record SetHealthExecutable(SetHealth setHealth) implements EventPropertyExecutable {
 
     @Override
     public ExecutionResult execute(UUID contextPlayer, List<EventStepProperty> remaining) {

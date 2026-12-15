@@ -4,21 +4,13 @@ import dev.jsinco.brewery.api.event.EventPropertyExecutable;
 import dev.jsinco.brewery.api.event.EventStepProperty;
 import dev.jsinco.brewery.api.event.step.Oxygen;
 import org.bukkit.Bukkit;
-import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Player;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
-import java.util.Objects;
 import java.util.UUID;
 
-public class OxygenExecutable implements EventPropertyExecutable {
-
-    private final Oxygen oxygen;
-
-    public OxygenExecutable(Oxygen oxygen) {
-        this.oxygen = oxygen;
-    }
+public record OxygenExecutable(Oxygen oxygen) implements EventPropertyExecutable {
 
     @Override
     public ExecutionResult execute(UUID contextPlayer, List<EventStepProperty> remaining) {

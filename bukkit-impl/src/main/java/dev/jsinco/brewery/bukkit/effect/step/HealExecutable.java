@@ -13,13 +13,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
-public class HealExecutable implements EventPropertyExecutable {
-
-    private final Heal heal;
-
-    public HealExecutable(Heal heal) {
-        this.heal = heal;
-    }
+public record HealExecutable(Heal heal) implements EventPropertyExecutable {
 
     @Override
     public ExecutionResult execute(UUID contextPlayer, List<EventStepProperty> remaining) {

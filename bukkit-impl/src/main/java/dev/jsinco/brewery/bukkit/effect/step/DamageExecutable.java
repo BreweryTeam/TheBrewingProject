@@ -16,13 +16,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
-public class DamageExecutable implements EventPropertyExecutable {
-
-    private final Damage damage;
-
-    public DamageExecutable(Damage damage) {
-        this.damage = damage;
-    }
+public record DamageExecutable(Damage damage) implements EventPropertyExecutable {
 
     @Override
     public ExecutionResult execute(UUID contextPlayer, List<EventStepProperty> remaining) {

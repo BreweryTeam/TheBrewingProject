@@ -10,13 +10,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.List;
 import java.util.UUID;
 
-public class SetOxygenExecutable implements EventPropertyExecutable {
-
-    private final SetOxygen setOxygen;
-
-    public SetOxygenExecutable(SetOxygen setOxygen) {
-        this.setOxygen = setOxygen;
-    }
+public record SetOxygenExecutable(SetOxygen setOxygen) implements EventPropertyExecutable {
 
     @Override
     public ExecutionResult execute(UUID contextPlayer, List<EventStepProperty> remaining) {
