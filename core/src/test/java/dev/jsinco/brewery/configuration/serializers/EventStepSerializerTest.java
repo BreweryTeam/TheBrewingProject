@@ -4,8 +4,10 @@ import dev.jsinco.brewery.api.event.EventStep;
 import dev.jsinco.brewery.api.event.EventStepProperty;
 import dev.jsinco.brewery.api.event.step.Damage;
 import dev.jsinco.brewery.api.event.step.Heal;
+import dev.jsinco.brewery.api.event.step.Oxygen;
 import dev.jsinco.brewery.api.event.step.SendCommand;
 import dev.jsinco.brewery.api.event.step.SetHealth;
+import dev.jsinco.brewery.api.event.step.SetOxygen;
 import dev.jsinco.brewery.api.event.step.Teleport;
 import dev.jsinco.brewery.api.vector.BreweryLocation;
 import dev.jsinco.brewery.configuration.DrunkenModifierSection;
@@ -246,6 +248,46 @@ class EventStepSerializerTest {
         Map<String, Object> map = new HashMap<>();
         map.put("set-health", -1);
         assertThrows(Exception.class, () -> deserialize(map));
+    }
+
+    @Test
+    void serialize_oxygen() {
+        Oxygen oxygen = new Oxygen(5);
+        Map<String, Object> serialized = serialize(oxygen);
+
+        assertEquals(5, serialized.get("oxygen"));
+    }
+
+    @Test
+    void oxygen() {
+        Map<String, Object> map = new HashMap<>();
+        map.put("oxygen", 5);
+        EventStep eventStep = deserialize(map);
+
+        assertEquals(1, eventStep.properties().size());
+        assertEvent(eventStep, Oxygen.class, event -> {
+            assertEquals(5, event.oxygen());
+        });
+    }
+
+    @Test
+    void serialize_setOxygen() {
+        SetOxygen setOxygen = new SetOxygen(10);
+        Map<String, Object> serialized = serialize(setOxygen);
+
+        assertEquals(10, serialized.get("set-oxygen"));
+    }
+
+    @Test
+    void setOxygen() {
+        Map<String, Object> map = new HashMap<>();
+        map.put("set-oxygen", 10);
+        EventStep eventStep = deserialize(map);
+
+        assertEquals(1, eventStep.properties().size());
+        assertEvent(eventStep, SetOxygen.class, event -> {
+            assertEquals(10, event.oxygen());
+        });
     }
 
     @SuppressWarnings("unchecked")

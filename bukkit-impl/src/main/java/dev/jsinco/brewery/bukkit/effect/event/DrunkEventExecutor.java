@@ -69,6 +69,8 @@ public class DrunkEventExecutor {
         registry.register(Damage.class, DamageExecutable::new);
         registry.register(Heal.class, HealExecutable::new);
         registry.register(SetHealth.class, SetHealthExecutable::new);
+        registry.register(Oxygen.class, OxygenExecutable::new);
+        registry.register(SetOxygen.class, SetOxygenExecutable::new);
         registry.register(WaitStep.class, stepProperty -> new WaitStepExecutable(stepProperty.durationTicks()));
         registry.register(CustomEventCompleted.class, CustomEventCompletedExecutable::new);
         CustomEventRegistry eventRegistry = TheBrewingProject.getInstance().getCustomDrunkEventRegistry();

@@ -83,6 +83,12 @@ public class EventStepSerializer implements ObjectSerializer<EventStep> {
                         "percent", setHealth.percent(),
                         "include-absorption", setHealth.includeAbsorption()
                 );
+                case Oxygen oxygen -> Map.of(
+                        "oxygen", oxygen.oxygen()
+                );
+                case SetOxygen setOxygen -> Map.of(
+                        "set-oxygen", setOxygen.oxygen()
+                );
                 case IntegrationEvent integrationEvent -> Map.of("integration-event", integrationEvent);
                 case WaitStep waitStep -> Map.of("wait-duration", TimeUtil.minimalString(waitStep.durationTicks()));
                 default -> throw new IllegalArgumentException("Unsupported event step: " + property);
@@ -182,6 +188,14 @@ public class EventStepSerializer implements ObjectSerializer<EventStep> {
             boolean percent = data.getOr("percent", Boolean.class, false);
             boolean includeAbsorption = data.getOr("include-absorption", Boolean.class, true);
             eventStepBuilder.addProperty(new SetHealth(health, percent, includeAbsorption));
+        }
+        if (data.containsKey("oxygen")) {
+            int oxygen = data.get("oxygen", Integer.class);
+            eventStepBuilder.addProperty(new Oxygen(oxygen));
+        }
+        if (data.containsKey("set-oxygen")) {
+            int oxygen = data.get("set-oxygen", Integer.class);
+            eventStepBuilder.addProperty(new SetOxygen(oxygen));
         }
         Map<DrunkenModifier, Double> modifiers;
         if (data.containsKey("consume")) {
