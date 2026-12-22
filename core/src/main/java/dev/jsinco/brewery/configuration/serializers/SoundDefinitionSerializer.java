@@ -16,7 +16,7 @@ import java.util.Objects;
 public class SoundDefinitionSerializer implements ObjectSerializer<SoundDefinition> {
 
     private String serializeSoundSetting(SoundDefinition.SoundSetting soundSetting) {
-        if (Objects.equals(soundSetting.pitch(), new RangeF(1F, 1F))) {
+        if (Objects.equals(soundSetting.pitch(), new RangeF(1F))) {
             return soundSetting.soundKey().toString();
         }
         if (soundSetting.pitch().min() == soundSetting.pitch().max()) {
@@ -33,7 +33,7 @@ public class SoundDefinitionSerializer implements ObjectSerializer<SoundDefiniti
         }
 
         Key sound = Key.key(split[0]);
-        RangeF pitchRange = split.length > 1 ? RangeF.fromString(split[1]) : new RangeF(1.0f, 1.0f);
+        RangeF pitchRange = split.length > 1 ? RangeF.fromString(split[1]) : new RangeF(1.0f);
         Preconditions.checkArgument(pitchRange.min() >= 0, "Minimum value of range needs to be 0 or larger");
         Preconditions.checkArgument(pitchRange.max() <= 2, "Maximum value of range needs to be 2 or smaller");
         return new SoundDefinition.SoundSetting(sound, pitchRange);
