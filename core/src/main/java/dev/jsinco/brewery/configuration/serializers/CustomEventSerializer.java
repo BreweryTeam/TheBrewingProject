@@ -39,10 +39,10 @@ public class CustomEventSerializer implements ObjectSerializer<CustomEvent> {
         if ((data.containsKey("alcohol") || data.containsKey("toxins")) && data.containsKey("probability-weight")) {
             ImmutableMap.Builder<String, RangeD> ranges = new ImmutableMap.Builder<>();
             if (data.containsKey("alcohol")) {
-                ranges.put("alcohol", new RangeD(data.get("alcohol", Double.class), null));
+                ranges.put("alcohol", RangeD.atLeast(data.get("alcohol", Double.class)));
             }
             if (data.containsKey("toxins")) {
-                ranges.put("toxins", new RangeD(data.get("toxins", Double.class), null));
+                ranges.put("toxins", RangeD.atLeast(data.get("toxins", Double.class)));
             }
             probability = new EventProbability(
                     new ModifierExpression(data.get("probability-weight", Double.class) / 5 + "*probabilityWeight(alcohol)"),

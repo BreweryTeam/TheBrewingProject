@@ -33,10 +33,10 @@ public class NamedDrunkEventSerializer implements ObjectSerializer<NamedDrunkEve
         if ((data.containsKey("alcohol-requirement") || data.containsKey("toxins-requirement")) && data.containsKey("probability-weight")) {
             ImmutableMap.Builder<String, RangeD> ranges = new ImmutableMap.Builder<>();
             if (data.containsKey("alcohol-requirement")) {
-                ranges.put("alcohol", new RangeD(data.get("alcohol-requirement", Double.class), null));
+                ranges.put("alcohol", RangeD.atLeast(data.get("alcohol-requirement", Double.class)));
             }
             if (data.containsKey("toxins-requirement")) {
-                ranges.put("toxins", new RangeD(data.get("toxins-requirement", Double.class), null));
+                ranges.put("toxins", RangeD.atLeast(data.get("toxins-requirement", Double.class)));
             }
             probability = new EventProbability(
                     new ModifierExpression(data.get("probability-weight", Double.class) / 5 + "*probabilityWeight(alcohol)"),

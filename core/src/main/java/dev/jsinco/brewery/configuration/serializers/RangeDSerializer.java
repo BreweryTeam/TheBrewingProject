@@ -15,16 +15,21 @@ public class RangeDSerializer implements ObjectSerializer<RangeD> {
 
     @Override
     public void serialize(@NonNull RangeD object, @NonNull SerializationData data, @NonNull GenericsDeclaration generics) {
-        if (object.min() != null) {
-            data.set("min", object.min());
-        }
-        if (object.max() != null) {
-            data.set("max", object.max());
-        }
+        data.setValue(object.toString());
     }
 
     @Override
     public RangeD deserialize(@NonNull DeserializationData data, @NonNull GenericsDeclaration generics) {
+        if (data.isValue()) {
+            Object value = data.getValueRaw();
+            if (value instanceof Number n) {
+                return new RangeD(n.doubleValue());
+            } else if (value instanceof String str) {
+                return RangeD.fromString(str);
+            } else {
+                throw new IllegalArgumentException("Invalid range: " + value);
+            }
+        }
         Double min = data.get("min", Double.class);
         Double max = data.get("max", Double.class);
         return new RangeD(min, max);

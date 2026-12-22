@@ -134,7 +134,7 @@ public class EventSection extends OkaeriConfig {
     @CustomKey("custom-events")
     private CustomEventRegistry customEvents = CustomEventRegistry.builder()
             .addEvent(new CustomEvent.Builder()
-                    .probability(new EventProbability(new ModifierExpression("0.5 * probabilityWeight(alcohol)"), Map.of("alcohol", new RangeD(90D, null))))
+                    .probability(new EventProbability(new ModifierExpression("0.5 * probabilityWeight(alcohol)"), Map.of("alcohol", RangeD.atLeast(90D))))
                     .displayName(Component.text("loose memory"))
                     .addStep(new EventStep.Builder().addProperty(NamedDrunkEvent.fromKey("pass_out")).build())
                     .addStep(new EventStep.Builder()
@@ -146,7 +146,7 @@ public class EventSection extends OkaeriConfig {
                     .build(BreweryKey.parse("memory_loss"))
             ).addEvent(new CustomEvent.Builder()
                     .displayName(Component.text("get tunnel vision"))
-                    .probability(new EventProbability(new ModifierExpression("probabilityWeight(alcohol)"), Map.of("alcohol", new RangeD(40D, null))))
+                    .probability(new EventProbability(new ModifierExpression("probabilityWeight(alcohol)"), Map.of("alcohol", RangeD.atLeast(40D))))
                     .addStep(new ApplyPotionEffect("darkness",
                                     new Interval(1, 1), new Interval(20, 20)
                             )
@@ -155,8 +155,8 @@ public class EventSection extends OkaeriConfig {
             ).addEvent(new CustomEvent.Builder()
                     .displayName(Component.text("feel alcohol withdrawal"))
                     .probability(new EventProbability(new ModifierExpression("probabilityWeight(alcohol_addiction)"),
-                            Map.of("alcohol", new RangeD(null, 20D),
-                                    "alcohol_addiction", new RangeD(50D, null)))
+                            Map.of("alcohol", RangeD.atMost(20D),
+                                    "alcohol_addiction", RangeD.atLeast(50D)))
                     ).addStep(
                             new EventStep.Builder().addProperty(new ApplyPotionEffect("poison", new Interval(1, 1), new Interval(20, 20)))
                                     .addProperty(new SendCommand("title @player_name@ actionbar {text:\"You are experiencing alcohol withdrawal\",color:\"gray\"}", SendCommand.CommandSenderType.SERVER))
@@ -166,7 +166,7 @@ public class EventSection extends OkaeriConfig {
                     .displayName(Component.text("walk unsteadily"))
                     .probability(new EventProbability(
                             new ModifierExpression("4*probabilityWeight(alcohol)"),
-                            Map.of("alcohol", new RangeD(60D, null))
+                            Map.of("alcohol", RangeD.atLeast(60D))
                     ))
                     .addStep(NamedDrunkEvent.fromKey("drunken_walk"))
                     .addStep(new WaitStep(401))
@@ -177,7 +177,7 @@ public class EventSection extends OkaeriConfig {
                     .displayName(Component.text("puke"))
                     .probability(new EventProbability(
                             new ModifierExpression("4*probabilityWeight(toxins)"),
-                            Map.of("toxins", new RangeD(50D, null))
+                            Map.of("toxins", RangeD.atLeast(50D))
                     ))
                     .addStep(NamedDrunkEvent.fromKey("nausea"))
                     .addStep(NamedDrunkEvent.fromKey("fever"))
@@ -189,7 +189,7 @@ public class EventSection extends OkaeriConfig {
                     .displayName(Component.text("get hangover"))
                     .probability(new EventProbability(
                             new ModifierExpression("4*probabilityWeight(hangover)"),
-                            Map.of("hangover", new RangeD(50D, null))
+                            Map.of("hangover", RangeD.atLeast(50D))
                     ))
                     .addStep(new ApplyPotionEffect("slowness", Interval.parseString("1"), Interval.parseString("20")))
                     .addStep(new WaitStep(18))
@@ -328,7 +328,7 @@ public class EventSection extends OkaeriConfig {
 
     public static class DrunkenJoinEvent extends OkaeriConfig {
         private boolean enabled = true;
-        private EventProbability probability = new EventProbability(new ModifierExpression("85 - alcohol"), Map.of("alcohol", new RangeD(85D, null)));
+        private EventProbability probability = new EventProbability(new ModifierExpression("85 - alcohol"), Map.of("alcohol", RangeD.atLeast(85D)));
 
         public boolean enabled() {
             return this.enabled;

@@ -14,7 +14,7 @@ import org.jspecify.annotations.NonNull;
 
 public class ParticleDefinitionSerializer implements ObjectSerializer<ParticleDefinition> {
 
-    private static final RangeD FULL_RANGE = new RangeD(0D, null);
+    private static final RangeD FULL_RANGE = RangeD.atLeast(0D);
 
     @Override
     public boolean supports(@NonNull Class<?> type) {
@@ -71,7 +71,7 @@ public class ParticleDefinitionSerializer implements ObjectSerializer<ParticleDe
             return new ParticleDefinition(particleKey, chance, null, brewQuality);
         }
         RangeD rangeD = RangeD.fromString(split[2]);
-        Preconditions.checkArgument(rangeD.min() != null && rangeD.min() >= 0D, "Expected min range to be larger than or equal to 0");
+        Preconditions.checkArgument(rangeD.min() >= 0D, "Expected min range to be larger than or equal to 0");
         return new ParticleDefinition(particleKey, chance, rangeD, brewQuality);
     }
 }
