@@ -2,6 +2,7 @@ package dev.jsinco.brewery.bukkit.api;
 
 import dev.jsinco.brewery.api.brew.BrewManager;
 import dev.jsinco.brewery.api.config.Configuration;
+import dev.jsinco.brewery.api.effect.AttributesManager;
 import dev.jsinco.brewery.api.effect.DrunksManager;
 import dev.jsinco.brewery.api.effect.modifier.ModifierManager;
 import dev.jsinco.brewery.api.ingredient.IngredientManager;
@@ -30,6 +31,11 @@ public interface TheBrewingProjectApi {
      * @return A drunks manager that helps you manage player drunkeness and plan events
      */
     DrunksManager getDrunksManager();
+
+    /**
+     * @return An attributes manager that helps you manage temporary attribute modifiers
+     */
+    AttributesManager getAttributesManager();
 
     /**
      * @return A registry of every recipe

@@ -1,11 +1,16 @@
 package dev.jsinco.brewery.bukkit.effect;
 
+import dev.jsinco.brewery.api.effect.AttributesManager;
+import dev.jsinco.brewery.api.moment.Interval;
+import dev.jsinco.brewery.api.recipe.RecipeAttributeModifier;
 import dev.jsinco.brewery.bukkit.TheBrewingProject;
-import dev.jsinco.brewery.bukkit.recipe.RecipeAttributeModifierImpl;
+import dev.jsinco.brewery.api.recipe.AttributeModifierOperation;
 import dev.jsinco.brewery.api.util.Logger;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
+import net.kyori.adventure.key.Key;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
+import org.bukkit.Registry;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.attribute.AttributeModifier;
@@ -21,13 +26,23 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ThreadLocalRandom;
 
-public class BrewAttributeModifierManager implements Listener {
+public class AttributesManagerImpl implements AttributesManager, Listener {
 
     private final Map<UUID, Map<ModifierId, ActiveModifier>> activeModifiers = new ConcurrentHashMap<>();
     private final Map<UUID, ScheduledTask> tickTasks = new ConcurrentHashMap<>();
 
-    public void apply(Player player, List<RecipeAttributeModifierImpl> modifiers) {
+    @Override
+    public void apply(UUID uuid, List<RecipeAttributeModifier> modifiers) {
+        Player player = Bukkit.getPlayer(uuid);
+        if (player == null) {
+            return;
+        }
+        apply(player, modifiers);
+    }
+
+    public void apply(Player player, List<RecipeAttributeModifier> modifiers) {
         if (modifiers.isEmpty()) {
             return;
         }
@@ -36,26 +51,55 @@ public class BrewAttributeModifierManager implements Listener {
             return;
         }
         Map<ModifierId, ActiveModifier> playerModifiers = activeModifiers.computeIfAbsent(player.getUniqueId(), ignored -> new ConcurrentHashMap<>());
-        for (RecipeAttributeModifierImpl recipeModifier : modifiers) {
-            AttributeInstance instance = player.getAttribute(recipeModifier.attribute());
+        for (RecipeAttributeModifier recipeModifier : modifiers) {
+            Attribute attribute = Registry.ATTRIBUTE.get(recipeModifier.attributeKey());
+            if (attribute == null) {
+                continue;
+            }
+            AttributeInstance instance = player.getAttribute(attribute);
             if (instance == null) {
                 continue;
             }
-            long duration = recipeModifier.randomDuration();
+            long duration = randomDuration(recipeModifier.durationRange());
             if (duration <= 0) {
                 continue;
             }
-            NamespacedKey key = recipeModifier.key();
-            AttributeModifier attributeModifier = new AttributeModifier(key, recipeModifier.randomAmount(), recipeModifier.operation());
-            instance.removeModifier(key);
+            AttributeModifier attributeModifier = new AttributeModifier(
+                    new NamespacedKey(recipeModifier.attributeKey().namespace(), recipeModifier.attributeKey().value()),
+                    recipeModifier.amountRange().getRandom(),
+                    toBukkitOperation(recipeModifier.operation())
+            );
+            instance.removeModifier(recipeModifier.modifierKey());
             instance.addTransientModifier(attributeModifier);
-            playerModifiers.put(new ModifierId(recipeModifier.attribute(), key), new ActiveModifier(recipeModifier.attribute(), attributeModifier, duration));
+            playerModifiers.put(new ModifierId(attribute, recipeModifier.modifierKey()),
+                    new ActiveModifier(attribute, attributeModifier, duration));
         }
         if (playerModifiers.isEmpty()) {
             activeModifiers.remove(player.getUniqueId());
             return;
         }
         ensureTicking(player);
+    }
+
+    private static long randomDuration(Interval durationRange) {
+        return ThreadLocalRandom.current().nextLong(durationRange.start(), durationRange.stop() + 1);
+    }
+
+    private static AttributeModifier.Operation toBukkitOperation(AttributeModifierOperation operation) {
+        return switch (operation) {
+            case ADD_NUMBER -> AttributeModifier.Operation.ADD_NUMBER;
+            case ADD_SCALAR -> AttributeModifier.Operation.ADD_SCALAR;
+            case MULTIPLY_SCALAR_1 -> AttributeModifier.Operation.MULTIPLY_SCALAR_1;
+        };
+    }
+
+    @Override
+    public void clear(UUID uuid) {
+        Player player = Bukkit.getPlayer(uuid);
+        if (player == null) {
+            return;
+        }
+        clear(player);
     }
 
     public void clear(Player player) {
@@ -135,7 +179,7 @@ public class BrewAttributeModifierManager implements Listener {
         }
     }
 
-    private record ModifierId(Attribute attribute, NamespacedKey key) {
+    private record ModifierId(Attribute attribute, Key key) {
     }
 
     private static final class ActiveModifier {

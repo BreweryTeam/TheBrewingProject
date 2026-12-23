@@ -63,4 +63,9 @@ public interface RecipeEffects {
      * @return The modifiers changes linked to this effects
      */
     @NonNull Map<DrunkenModifier, Double> getModifiers();
+
+    /**
+     * @return All attribute modifiers this effect will apply
+     */
+    List<RecipeAttributeModifier> attributeModifiers();
 }

@@ -32,7 +32,7 @@ import dev.jsinco.brewery.bukkit.configuration.serializer.IntegrationEventSerial
 import dev.jsinco.brewery.bukkit.configuration.serializer.MaterialSerializer;
 import dev.jsinco.brewery.bukkit.configuration.serializer.UncheckedIngredientSerializer;
 import dev.jsinco.brewery.bukkit.database.SessionTypes;
-import dev.jsinco.brewery.bukkit.effect.BrewAttributeModifierManager;
+import dev.jsinco.brewery.bukkit.effect.AttributesManagerImpl;
 import dev.jsinco.brewery.bukkit.effect.DrunkEventManagerImpl;
 import dev.jsinco.brewery.bukkit.effect.event.ActiveEventsRegistry;
 import dev.jsinco.brewery.bukkit.effect.event.DrunkEventExecutor;
@@ -165,7 +165,7 @@ public class TheBrewingProject extends JavaPlugin implements TheBrewingProjectAp
     private final ActiveEventsRegistry activeEventsRegistry = new ActiveEventsRegistry();
     private PlayerWalkListener playerWalkListener;
     private ModifierManager modifierManager = new ModifierManagerImpl();
-    private final BrewAttributeModifierManager brewAttributeModifierManager = new BrewAttributeModifierManager();
+    private final AttributesManagerImpl attributesManager = new AttributesManagerImpl();
     private BreweryTranslator translator;
     private boolean successfulLoad = false;
     private boolean hotLoaded = false;
@@ -430,7 +430,7 @@ public class TheBrewingProject extends JavaPlugin implements TheBrewingProjectAp
         pluginManager.registerEvents(worldEventListener, this);
         pluginManager.registerEvents(playerWalkListener, this);
         pluginManager.registerEvents(new EntityEventListener(), this);
-        pluginManager.registerEvents(brewAttributeModifierManager, this);
+        pluginManager.registerEvents(attributesManager, this);
         if (ClassUtil.exists("io.papermc.paper.event.connection.PlayerConnectionValidateLoginEvent")) {
             pluginManager.registerEvents(new PlayerJoinListener(), this);
         } else {
@@ -482,7 +482,7 @@ public class TheBrewingProject extends JavaPlugin implements TheBrewingProjectAp
     @Override
     public void onDisable() {
         try {
-            brewAttributeModifierManager.clearAll();
+            attributesManager.clearAll();
         } catch (Throwable e) {
             Logger.logErr(e);
         }
@@ -674,7 +674,7 @@ public class TheBrewingProject extends JavaPlugin implements TheBrewingProjectAp
         return this.modifierManager;
     }
 
-    public BrewAttributeModifierManager getBrewAttributeModifierManager() {
-        return this.brewAttributeModifierManager;
+    public AttributesManagerImpl getAttributesManager() {
+        return this.attributesManager;
     }
 }
