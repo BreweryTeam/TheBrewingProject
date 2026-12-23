@@ -29,6 +29,8 @@ public final class BrewerySerdes {
             .add(new NamedDrunkEventSerializer())
             .add(new ParticleDefinitionSerializer())
             .add(new RangeDSerializer())
+            .add(new RangeFSerializer())
+            .add(new RangeISerializer())
             .add(new SecretKeySerializer())
             .add(new SoundDefinitionSerializer())
             .build();

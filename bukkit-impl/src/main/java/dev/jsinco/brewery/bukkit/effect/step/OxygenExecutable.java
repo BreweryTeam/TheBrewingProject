@@ -18,7 +18,7 @@ public record OxygenExecutable(Oxygen oxygen) implements EventPropertyExecutable
         if (player == null) {
             return ExecutionResult.CONTINUE;
         }
-        player.setRemainingAir(player.getRemainingAir() + oxygen.oxygen());
+        player.setRemainingAir(player.getRemainingAir() + oxygen.oxygen().getRandom(RANDOM));
         return ExecutionResult.CONTINUE;
     }
 

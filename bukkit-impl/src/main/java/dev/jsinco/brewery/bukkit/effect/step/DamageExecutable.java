@@ -24,14 +24,15 @@ public record DamageExecutable(Damage damage) implements EventPropertyExecutable
         if (player == null) {
             return ExecutionResult.CONTINUE;
         }
+        double damageRoll = damage.damage().getRandom(RANDOM);
         if (damage.percent()) {
             double maxHealth = Objects.requireNonNull(player.getAttribute(Attribute.MAX_HEALTH)).getValue();
             if (damage.includeAbsorption()) {
                 maxHealth += Objects.requireNonNull(player.getAttribute(Attribute.MAX_ABSORPTION)).getValue();
             }
-            player.damage(damage.damage() * maxHealth, damageSource());
+            player.damage(damageRoll * maxHealth, damageSource());
         } else {
-            player.damage(damage.damage(), damageSource());
+            player.damage(damageRoll, damageSource());
         }
         return ExecutionResult.CONTINUE;
     }

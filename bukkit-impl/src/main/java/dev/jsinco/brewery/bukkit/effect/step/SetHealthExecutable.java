@@ -21,12 +21,13 @@ public record SetHealthExecutable(SetHealth setHealth) implements EventPropertyE
             return ExecutionResult.CONTINUE;
         }
         double maxHealth = Objects.requireNonNull(player.getAttribute(Attribute.MAX_HEALTH)).getValue();
+        double healValue = setHealth.health().getRandom(RANDOM);
         if (setHealth.percent()) {
             double absorption = Objects.requireNonNull(player.getAttribute(Attribute.MAX_ABSORPTION)).getValue();
             double totalHealth = setHealth.includeAbsorption() ? maxHealth + absorption : maxHealth;
-            player.setHealth(Math.min(setHealth.health() * totalHealth, maxHealth));
+            player.setHealth(Math.min(healValue * totalHealth, maxHealth));
         } else {
-            player.setHealth(Math.min(setHealth.health(), maxHealth));
+            player.setHealth(Math.min(healValue, maxHealth));
         }
         return ExecutionResult.CONTINUE;
     }

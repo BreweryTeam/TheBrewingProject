@@ -21,14 +21,15 @@ public record HealExecutable(Heal heal) implements EventPropertyExecutable {
         if (player == null) {
             return ExecutionResult.CONTINUE;
         }
+        double healValue = heal.heal().getRandom(RANDOM);
         if (heal.percent()) {
             double maxHealth = Objects.requireNonNull(player.getAttribute(Attribute.MAX_HEALTH)).getValue();
             if (heal.includeAbsorption()) {
                 maxHealth += Objects.requireNonNull(player.getAttribute(Attribute.MAX_ABSORPTION)).getValue();
             }
-            player.heal(heal.heal() * maxHealth, reason());
+            player.heal(healValue * maxHealth, reason());
         } else {
-            player.heal(heal.heal(), reason());
+            player.heal(healValue, reason());
         }
         return ExecutionResult.CONTINUE;
     }

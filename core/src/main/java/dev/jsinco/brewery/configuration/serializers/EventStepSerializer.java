@@ -7,6 +7,8 @@ import dev.jsinco.brewery.api.event.EventStepProperty;
 import dev.jsinco.brewery.api.event.IntegrationEvent;
 import dev.jsinco.brewery.api.event.NamedDrunkEvent;
 import dev.jsinco.brewery.api.event.step.*;
+import dev.jsinco.brewery.api.math.RangeD;
+import dev.jsinco.brewery.api.math.RangeI;
 import dev.jsinco.brewery.api.moment.Interval;
 import dev.jsinco.brewery.api.moment.Moment;
 import dev.jsinco.brewery.api.util.BreweryKey;
@@ -170,31 +172,31 @@ public class EventStepSerializer implements ObjectSerializer<EventStep> {
             eventStepBuilder.addProperty(new Teleport(breweryLocation));
         }
         if (data.containsKey("damage")) {
-            double damage = data.get("damage", Double.class);
+            RangeD damage = data.get("damage", RangeD.class);
             boolean percent = data.getOr("percent", Boolean.class, false);
             boolean includeAbsorption = data.getOr("include-absorption", Boolean.class, true);
             Key damageType = data.getOr("damage-type", Key.class, Damage.DEFAULT_DAMAGE_TYPE);
             eventStepBuilder.addProperty(new Damage(damage, percent, includeAbsorption, damageType));
         }
         if (data.containsKey("heal")) {
-            double heal = data.get("heal", Double.class);
+            RangeD heal = data.get("heal", RangeD.class);
             boolean percent = data.getOr("percent", Boolean.class, false);
             boolean includeAbsorption = data.getOr("include-absorption", Boolean.class, true);
             Heal.Reason reason = data.getOr("reason", Heal.Reason.class, Heal.Reason.CUSTOM);
             eventStepBuilder.addProperty(new Heal(heal, percent, includeAbsorption, reason));
         }
         if (data.containsKey("set-health")) {
-            double health = data.get("set-health", Double.class);
+            RangeD health = data.get("set-health", RangeD.class);
             boolean percent = data.getOr("percent", Boolean.class, false);
             boolean includeAbsorption = data.getOr("include-absorption", Boolean.class, true);
             eventStepBuilder.addProperty(new SetHealth(health, percent, includeAbsorption));
         }
         if (data.containsKey("oxygen")) {
-            int oxygen = data.get("oxygen", Integer.class);
+            RangeI oxygen = data.get("oxygen", RangeI.class);
             eventStepBuilder.addProperty(new Oxygen(oxygen));
         }
         if (data.containsKey("set-oxygen")) {
-            int oxygen = data.get("set-oxygen", Integer.class);
+            RangeI oxygen = data.get("set-oxygen", RangeI.class);
             eventStepBuilder.addProperty(new SetOxygen(oxygen));
         }
         Map<DrunkenModifier, Double> modifiers;

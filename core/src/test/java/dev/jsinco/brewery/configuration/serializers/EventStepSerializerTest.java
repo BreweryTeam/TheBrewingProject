@@ -9,6 +9,8 @@ import dev.jsinco.brewery.api.event.step.SendCommand;
 import dev.jsinco.brewery.api.event.step.SetHealth;
 import dev.jsinco.brewery.api.event.step.SetOxygen;
 import dev.jsinco.brewery.api.event.step.Teleport;
+import dev.jsinco.brewery.api.math.RangeD;
+import dev.jsinco.brewery.api.math.RangeI;
 import dev.jsinco.brewery.api.vector.BreweryLocation;
 import dev.jsinco.brewery.configuration.DrunkenModifierSection;
 import dev.jsinco.brewery.configuration.BrewerySerdes;
@@ -67,10 +69,10 @@ class EventStepSerializerTest {
 
     @Test
     void serialize_damage() {
-        Damage damage = new Damage(1.5, false, true, Damage.DEFAULT_DAMAGE_TYPE);
+        Damage damage = new Damage(new RangeD(1.5), false, true, Damage.DEFAULT_DAMAGE_TYPE);
         Map<String, Object> serialized = serialize(damage);
 
-        assertEquals(1.5, serialized.get("damage"));
+        assertEquals("1.5", serialized.get("damage"));
         assertEquals(false, serialized.get("percent"));
         assertEquals(true, serialized.get("include-absorption"));
         assertEquals(Damage.DEFAULT_DAMAGE_TYPE.toString(), serialized.get("damage-type"));
@@ -84,7 +86,7 @@ class EventStepSerializerTest {
 
         assertEquals(1, eventStep.properties().size());
         assertEvent(eventStep, Damage.class, event -> {
-            assertEquals(1.5, event.damage());
+            assertEquals(new RangeD(1.5), event.damage());
             assertFalse(event.percent());
             assertEquals(Damage.DEFAULT_DAMAGE_TYPE, event.damageType());
         });
@@ -99,7 +101,7 @@ class EventStepSerializerTest {
 
         assertEquals(1, eventStep.properties().size());
         assertEvent(eventStep, Damage.class, event -> {
-            assertEquals(1.5, event.damage());
+            assertEquals(new RangeD(1.5), event.damage());
             assertFalse(event.percent());
             assertEquals(Key.key("minecraft:dragon_breath"), event.damageType());
         });
@@ -115,7 +117,7 @@ class EventStepSerializerTest {
 
         assertEquals(1, eventStep.properties().size());
         assertEvent(eventStep, Damage.class, event -> {
-            assertEquals(1.5, event.damage());
+            assertEquals(new RangeD(1.5), event.damage());
             assertTrue(event.percent());
             assertFalse(event.includeAbsorption());
         });
@@ -138,10 +140,10 @@ class EventStepSerializerTest {
 
     @Test
     void serialize_heal() {
-        Heal heal = new Heal(2.5, false, true, Heal.Reason.EATING);
+        Heal heal = new Heal(new RangeD(2.5), false, true, Heal.Reason.EATING);
         Map<String, Object> serialized = serialize(heal);
 
-        assertEquals(2.5, serialized.get("heal"));
+        assertEquals("2.5", serialized.get("heal"));
         assertEquals(false, serialized.get("percent"));
         assertEquals(true, serialized.get("include-absorption"));
         assertEquals(Heal.Reason.EATING.toString(), serialized.get("reason"));
@@ -155,7 +157,7 @@ class EventStepSerializerTest {
 
         assertEquals(1, eventStep.properties().size());
         assertEvent(eventStep, Heal.class, event -> {
-            assertEquals(2.5, event.heal());
+            assertEquals(new RangeD(2.5), event.heal());
             assertEquals(Heal.Reason.CUSTOM, event.reason());
         });
     }
@@ -169,7 +171,7 @@ class EventStepSerializerTest {
 
         assertEquals(1, eventStep.properties().size());
         assertEvent(eventStep, Heal.class, event -> {
-            assertEquals(2.5, event.heal());
+            assertEquals(new RangeD(2.5), event.heal());
             assertEquals(Heal.Reason.MAGIC, event.reason());
         });
     }
@@ -184,7 +186,7 @@ class EventStepSerializerTest {
 
         assertEquals(1, eventStep.properties().size());
         assertEvent(eventStep, Heal.class, event -> {
-            assertEquals(2.5, event.heal());
+            assertEquals(new RangeD(2.5), event.heal());
             assertTrue(event.percent());
             assertFalse(event.includeAbsorption());
         });
@@ -207,10 +209,10 @@ class EventStepSerializerTest {
 
     @Test
     void serialize_setHealth() {
-        SetHealth setHealth = new SetHealth(10.0, false, true);
+        SetHealth setHealth = new SetHealth(new RangeD(10.0), false, true);
         Map<String, Object> serialized = serialize(setHealth);
 
-        assertEquals(10.0, serialized.get("set-health"));
+        assertEquals("10.0", serialized.get("set-health"));
         assertEquals(false, serialized.get("percent"));
         assertEquals(true, serialized.get("include-absorption"));
     }
@@ -223,7 +225,7 @@ class EventStepSerializerTest {
 
         assertEquals(1, eventStep.properties().size());
         assertEvent(eventStep, SetHealth.class, event -> {
-            assertEquals(10.0, event.health());
+            assertEquals(new RangeD(10.0), event.health());
         });
     }
 
@@ -237,7 +239,7 @@ class EventStepSerializerTest {
 
         assertEquals(1, eventStep.properties().size());
         assertEvent(eventStep, SetHealth.class, event -> {
-            assertEquals(10.0, event.health());
+            assertEquals(new RangeD(10.0), event.health());
             assertTrue(event.percent());
             assertFalse(event.includeAbsorption());
         });
@@ -252,10 +254,10 @@ class EventStepSerializerTest {
 
     @Test
     void serialize_oxygen() {
-        Oxygen oxygen = new Oxygen(5);
+        Oxygen oxygen = new Oxygen(new RangeI(5));
         Map<String, Object> serialized = serialize(oxygen);
 
-        assertEquals(5, serialized.get("oxygen"));
+        assertEquals("5", serialized.get("oxygen"));
     }
 
     @Test
@@ -266,16 +268,16 @@ class EventStepSerializerTest {
 
         assertEquals(1, eventStep.properties().size());
         assertEvent(eventStep, Oxygen.class, event -> {
-            assertEquals(5, event.oxygen());
+            assertEquals(new RangeI(5), event.oxygen());
         });
     }
 
     @Test
     void serialize_setOxygen() {
-        SetOxygen setOxygen = new SetOxygen(10);
+        SetOxygen setOxygen = new SetOxygen(new RangeI(10));
         Map<String, Object> serialized = serialize(setOxygen);
 
-        assertEquals(10, serialized.get("set-oxygen"));
+        assertEquals("10", serialized.get("set-oxygen"));
     }
 
     @Test
@@ -286,7 +288,7 @@ class EventStepSerializerTest {
 
         assertEquals(1, eventStep.properties().size());
         assertEvent(eventStep, SetOxygen.class, event -> {
-            assertEquals(10, event.oxygen());
+            assertEquals(new RangeI(10), event.oxygen());
         });
     }
 

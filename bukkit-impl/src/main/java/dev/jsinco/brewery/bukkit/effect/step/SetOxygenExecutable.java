@@ -18,7 +18,7 @@ public record SetOxygenExecutable(SetOxygen setOxygen) implements EventPropertyE
         if (player == null) {
             return ExecutionResult.CONTINUE;
         }
-        player.setRemainingAir(player.getRemainingAir() + setOxygen.oxygen());
+        player.setRemainingAir(player.getRemainingAir() + setOxygen.oxygen().getRandom(RANDOM));
         return ExecutionResult.CONTINUE;
     }
 
