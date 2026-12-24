@@ -23,6 +23,7 @@ import org.bukkit.util.Vector;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
+import java.io.File;
 import java.util.List;
 import java.util.UUID;
 
@@ -80,16 +81,9 @@ public class PukeNamedExecutable implements EventPropertyExecutable {
             item.setPickupDelay(32767);
             item.getPersistentDataContainer().set(PUKE_ITEM, PersistentDataType.BOOLEAN, true);
 
-            World world = loc.getWorld();
-
-            @SuppressWarnings("removal")
-            YamlConfiguration spigotConfig = Bukkit.spigot().getConfig(); // Deprecated but no obvious replacement by paper yet?
-            int worldDespawnRate = spigotConfig.getInt("world-settings." + world.getName() + ".item-despawn-rate", -1);
-            if (worldDespawnRate < 0) {
-                worldDespawnRate = spigotConfig.getInt("world-settings.default.item-despawn-rate", 6000);
-            }
             int despawnRate = Math.max((int) EventSection.events().puke().pukeDespawnTime().durationTicks(), 4);
-            item.setTicksLived(worldDespawnRate - despawnRate + RANDOM.nextInt(-despawnRate / 2, despawnRate / 2 + 1));
+            int timeUntilDespawn = despawnRate + RANDOM.nextInt(-despawnRate / 2, despawnRate / 2 + 1);
+            item.getScheduler().runDelayed(TheBrewingProject.getInstance(), ignored -> item.remove(), null, timeUntilDespawn);
         }
     }
 
