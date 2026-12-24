@@ -7,8 +7,9 @@ import dev.jsinco.brewery.api.recipe.component.BrewConsumeAnimation;
 import dev.jsinco.brewery.api.recipe.component.BrewCustomModelData;
 import dev.jsinco.brewery.api.recipe.component.BrewRarity;
 import dev.jsinco.brewery.api.util.Tri;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.util.RGBLike;
 import net.kyori.adventure.util.TriState;
-import org.bukkit.Color;
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.Test;
@@ -47,9 +48,9 @@ class BukkitRecipeResultReaderTest {
         assertEquals("Test Brew", result.get(BrewQuality.BAD).name());
         assertEquals("Test Brew", result.get(BrewQuality.GOOD).name());
         assertEquals("Test Brew", result.get(BrewQuality.EXCELLENT).name());
-        assertColorEquals(Color.BLUE, result.get(BrewQuality.BAD).brewColor());
-        assertColorEquals(Color.BLUE, result.get(BrewQuality.GOOD).brewColor());
-        assertColorEquals(Color.BLUE, result.get(BrewQuality.EXCELLENT).brewColor());
+        assertColorEquals(NamedTextColor.BLUE, result.get(BrewQuality.BAD).brewColor());
+        assertColorEquals(NamedTextColor.BLUE, result.get(BrewQuality.GOOD).brewColor());
+        assertColorEquals(NamedTextColor.BLUE, result.get(BrewQuality.EXCELLENT).brewColor());
     }
 
     @Test
@@ -80,7 +81,7 @@ class BukkitRecipeResultReaderTest {
 
         assertQuality(result, BrewQuality.BAD, r -> {
             assertEquals("Bad Brew", r.name());
-            assertColorEquals(Color.RED, r.brewColor());
+            assertColorEquals(NamedTextColor.RED, r.brewColor());
             assertEquals(100, r.customModelData());
             assertEquals(NamespacedKey.fromString("minecraft:bad"), r.itemModel());
             assertFalse(r.glint());
@@ -90,7 +91,7 @@ class BukkitRecipeResultReaderTest {
 
         assertQuality(result, BrewQuality.GOOD, r -> {
             assertEquals("Good Brew", r.name());
-            assertColorEquals(Color.GREEN, r.brewColor());
+            assertColorEquals(NamedTextColor.GREEN, r.brewColor());
             assertEquals(200, r.customModelData());
             assertEquals(NamespacedKey.fromString("minecraft:good"), r.itemModel());
             assertTrue(r.glint());
@@ -100,7 +101,7 @@ class BukkitRecipeResultReaderTest {
 
         assertQuality(result, BrewQuality.EXCELLENT, r -> {
             assertEquals("Excellent Brew", r.name());
-            assertColorEquals(Color.BLUE, r.brewColor());
+            assertColorEquals(NamedTextColor.BLUE, r.brewColor());
             assertEquals(300, r.customModelData());
             assertEquals(NamespacedKey.fromString("minecraft:excellent"), r.itemModel());
             assertTrue(r.glint());
@@ -1284,8 +1285,8 @@ class BukkitRecipeResultReaderTest {
         assertions.accept((RecipeEffectsImpl) recipeResult.recipeEffects());
     }
 
-    private static void assertColorEquals(Color expected, java.awt.Color actual) {
-        assertEquals(expected.asRGB(), actual.getRGB() & 0xFFFFFF);
+    private static void assertColorEquals(RGBLike expected, java.awt.Color actual) {
+        assertEquals(expected.red() << 16 | expected.green() << 8 | expected.blue(), actual.getRGB() & 0xFFFFFF);
     }
 
 }

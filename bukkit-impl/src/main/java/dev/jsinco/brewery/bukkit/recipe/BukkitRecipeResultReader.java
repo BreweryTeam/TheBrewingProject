@@ -226,14 +226,18 @@ public class BukkitRecipeResultReader implements RecipeResultReader<ItemStack> {
 
     private static RecipeEffectImpl getEffect(String string) {
         if (!string.contains("/")) {
-            PotionEffectType type = Registry.EFFECT.get(NamespacedKey.fromString(string.toLowerCase(Locale.ROOT)));
-            Preconditions.checkNotNull(type);
+            NamespacedKey typeKey = NamespacedKey.fromString(string.toLowerCase(Locale.ROOT));
+            Preconditions.checkNotNull(typeKey, "invalid effect type: " + string);
+            PotionEffectType type = Registry.EFFECT.get(typeKey);
+            Preconditions.checkNotNull(type, "effect type does not exist: " + string);
             return new RecipeEffectImpl(type, new Interval(1, 1), new Interval(1, 1));
         }
 
         String[] parts = string.split("/");
-        PotionEffectType type = PotionEffectType.getByName(parts[0]);
-        Preconditions.checkNotNull(type, "invalid effect type: " + parts[0]);
+        NamespacedKey typeKey = NamespacedKey.fromString(parts[0].toLowerCase(Locale.ROOT));
+        Preconditions.checkNotNull(typeKey, "invalid effect type: " + parts[0]);
+        PotionEffectType type = Registry.EFFECT.get(typeKey);
+        Preconditions.checkNotNull(type, "effect type does not exist: " + parts[0]);
         Interval durationBounds;
         Interval amplifierBounds;
         if (parts.length == 3) {

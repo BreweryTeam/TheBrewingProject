@@ -228,8 +228,8 @@ public class BukkitRecipeResult implements RecipeResult<ItemStack> {
             builder.animation(DataComponentUtil.toItemUseAnimation(consumeAnimation));
         }
         switch (consumeSound) {
-            case Tri.Value(NamespacedKey key) -> builder.sound(key);
-            case Tri.Empty<?> ignored -> DataComponentUtil.makeSilent(builder);
+            case Tri.Value(NamespacedKey key) -> DataComponentUtil.withSound(builder, key);
+            case Tri.Empty<?> ignored -> DataComponentUtil.withSound(builder, null);
             case Tri.Unset<?> ignored -> {}
         }
         if (consumeParticles != TriState.NOT_SET) {
@@ -577,7 +577,7 @@ public class BukkitRecipeResult implements RecipeResult<ItemStack> {
             if (soundKey == null) {
                 throw new IllegalArgumentException("Illegal namespaced key");
             }
-            if (soundKey.equals(DataComponentUtil.EMPTY_SOUND)) {
+            if (soundKey.equals(DataComponentUtil.EMPTY_SOUND_KEY)) {
                 this.consumeSound = Tri.empty();
                 return this;
             }
