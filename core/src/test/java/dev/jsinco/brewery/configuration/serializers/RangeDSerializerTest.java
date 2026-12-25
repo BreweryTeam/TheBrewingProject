@@ -1,7 +1,6 @@
 package dev.jsinco.brewery.configuration.serializers;
 
 import dev.jsinco.brewery.api.math.RangeD;
-import dev.jsinco.brewery.configuration.BrewerySerdes;
 import eu.okaeri.configs.configurer.InMemoryConfigurer;
 import eu.okaeri.configs.schema.GenericsDeclaration;
 import eu.okaeri.configs.serdes.DeserializationData;
@@ -25,7 +24,7 @@ class RangeDSerializerTest {
 
     @BeforeAll
     public static void setup() {
-        configurer.register(BrewerySerdes.SERDES);
+        configurer.register(new RangeDSerializer());
     }
 
     @Test
