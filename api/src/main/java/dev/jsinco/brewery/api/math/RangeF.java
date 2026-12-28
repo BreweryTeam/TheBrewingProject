@@ -15,7 +15,9 @@ public record RangeF(float min, float max) {
     private static final String INFINITY = "INF";
 
     /**
-     * @throws IllegalArgumentException if min or max is NaN, min <= max, or min == max == +-INF
+     * @throws IllegalArgumentException min or max is NaN,
+     *                                  {@code min <= max},
+     *                                  or {@code min == max == +-INF}
      */
     public RangeF {
         Preconditions.checkArgument(!Float.isNaN(min), "Min must not be NaN");
@@ -81,7 +83,10 @@ public record RangeF(float min, float max) {
      *     <li><code>-3.5;6.1</code> min: -3.5, max: 6.1</li>
      *     <li><code>1.0</code> min: 1.0, max: 1.0</li>
      * </ul>
-     * @throws IllegalArgumentException if the string is not a valid range, min or max is NaN, min <= max, or min == max == +-INF
+     * @throws IllegalArgumentException if the string is not a valid range,
+     *                                  min or max is NaN,
+     *                                  {@code min <= max},
+     *                                  or {@code min == max == +-INF}
      */
     public static @NonNull RangeF fromString(@NonNull String str) {
         String[] parts = str.trim().split(";");
