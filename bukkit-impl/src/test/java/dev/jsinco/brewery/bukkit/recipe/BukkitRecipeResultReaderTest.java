@@ -1,12 +1,15 @@
 package dev.jsinco.brewery.bukkit.recipe;
 
 import dev.jsinco.brewery.api.brew.BrewQuality;
+import dev.jsinco.brewery.api.moment.Interval;
 import dev.jsinco.brewery.api.recipe.QualityData;
+import dev.jsinco.brewery.api.recipe.RecipeEffect;
 import dev.jsinco.brewery.api.recipe.RecipeResult;
 import dev.jsinco.brewery.api.recipe.component.BrewConsumeAnimation;
 import dev.jsinco.brewery.api.recipe.component.BrewCustomModelData;
 import dev.jsinco.brewery.api.recipe.component.BrewRarity;
 import dev.jsinco.brewery.api.util.Tri;
+import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.util.RGBLike;
 import net.kyori.adventure.util.TriState;
@@ -368,6 +371,29 @@ class BukkitRecipeResultReaderTest {
             assertTrue(result.get(quality).recipeEffects().effects().isEmpty());
             assertTrue(result.get(quality).recipeEffects().modifiersChange().isEmpty());
             assertTrue(result.get(quality).recipeEffects().events().isEmpty());
+        }
+    }
+
+    @Test
+    void readRecipeResults_effect() throws IOException {
+        ConfigurationSection section = createConfig("""
+                potion-attributes:
+                  name: "Test Brew"
+                  color: "BLUE"
+                effects:
+                  - STRENGTH/2/400
+                """);
+
+        QualityData<RecipeResult<ItemStack>> result = new BukkitRecipeResultReader().readRecipeResults(section, null);
+
+        assertNotNull(result);
+        for (BrewQuality quality : BrewQuality.values()) {
+            List<? extends RecipeEffect> effects = result.get(quality).recipeEffects().effects();
+            assertEquals(1, effects.size());
+            RecipeEffect effect = effects.getFirst();
+            assertEquals(Key.key("strength"), effect.effectTypeKey());
+            assertEquals(new Interval(2, 2), effect.amplifierRange());
+            assertEquals(new Interval(400*20, 400*20), effect.durationRange());
         }
     }
 
