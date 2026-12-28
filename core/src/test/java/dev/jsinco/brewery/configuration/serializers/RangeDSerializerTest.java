@@ -84,17 +84,21 @@ class RangeDSerializerTest {
     }
 
     @Test
-    void deserializeMissingMaxThrows() {
+    void deserializeMinOnly() {
         Map<String, Object> map = new HashMap<>();
         map.put("min", 1.0);
-        assertThrows(Exception.class, () -> deserialize(map));
+        RangeD range = deserialize(map);
+
+        assertEquals(RangeD.atLeast(1.0), range);
     }
 
     @Test
     void deserializeMissingMinThrows() {
         Map<String, Object> map = new HashMap<>();
         map.put("max", 5.0);
-        assertThrows(Exception.class, () -> deserialize(map));
+        RangeD range = deserialize(map);
+
+        assertEquals(RangeD.atMost(5.0), range);
     }
 
     @Test

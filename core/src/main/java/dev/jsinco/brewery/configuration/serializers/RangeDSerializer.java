@@ -32,6 +32,12 @@ public class RangeDSerializer implements ObjectSerializer<RangeD> {
         }
         Double min = data.get("min", Double.class);
         Double max = data.get("max", Double.class);
-        return new RangeD(min, max);
+        if (min == null && max == null) {
+            throw new IllegalArgumentException("Range must define one of max or min");
+        }
+        return new RangeD(
+                min != null ? min : Double.NEGATIVE_INFINITY,
+                max != null ? max : Double.POSITIVE_INFINITY
+        );
     }
 }
