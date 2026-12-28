@@ -220,7 +220,7 @@ public class BukkitRecipeResultReader implements RecipeResultReader<ItemStack> {
             } else {
                 durationRange = effect.durationRange();
             }
-            return new RecipeEffectImpl(effect.type(), amplifierRange, durationRange);
+            return new RecipeEffectImpl(effect.type(), durationRange, amplifierRange);
         };
     }
 
