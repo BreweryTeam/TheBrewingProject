@@ -1,10 +1,10 @@
 package dev.jsinco.brewery.bukkit.recipe;
 
 import com.google.common.base.Preconditions;
+import dev.jsinco.brewery.api.effect.attribute.*;
 import dev.jsinco.brewery.api.math.RangeD;
 import dev.jsinco.brewery.api.moment.Interval;
 import dev.jsinco.brewery.api.moment.Moment;
-import dev.jsinco.brewery.api.recipe.AttributeModifierOperation;
 import dev.jsinco.brewery.api.recipe.RecipeAttributeModifier;
 import dev.jsinco.brewery.bukkit.TheBrewingProject;
 import net.kyori.adventure.key.Key;
@@ -18,10 +18,14 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.Locale;
 import java.util.Map;
+import java.util.Random;
 
-public record RecipeAttributeModifierImpl(Key attributeKey, AttributeModifierOperation operation,
-                                          @NonNull RangeD amountRange, @NonNull Interval durationRange,
-                                          @NonNull Key modifierKey) implements RecipeAttributeModifier {
+public record RecipeAttributeModifierImpl(
+        @NonNull AttributeModifierId attributeModifierId,
+        @NonNull AttributeModifierOperation operation,
+        @NonNull RangeD amountRange,
+        @NonNull Interval durationRange
+) implements RecipeAttributeModifier {
 
     private static final Map<String, AttributeModifierOperation> OPERATION_ALIASES = Map.ofEntries(
 
@@ -77,8 +81,8 @@ public record RecipeAttributeModifierImpl(Key attributeKey, AttributeModifierOpe
     }
 
     private Component attributeTypeDisplayName() {
-        Attribute attribute = Registry.ATTRIBUTE.get(attributeKey);
-        return attribute != null ? Component.translatable(attribute.translationKey()) : Component.text(attributeKey.asString());
+        Attribute attribute = Registry.ATTRIBUTE.get(attributeKey());
+        return attribute != null ? Component.translatable(attribute.translationKey()) : Component.text(attributeKey().asString());
     }
 
     // <attribute>/<amount>/<duration in seconds>[/<operation>[/<key>]]
@@ -97,8 +101,8 @@ public record RecipeAttributeModifierImpl(Key attributeKey, AttributeModifierOpe
         Preconditions.checkArgument(duration.start() >= 0 && duration.stop() >= duration.start(),
                 "Invalid duration for attribute modifier: " + parts[2]);
         AttributeModifierOperation operation = parts.length >= 4 ? parseOperation(parts[3]) : AttributeModifierOperation.ADD_NUMBER;
-        Key key = parts.length == 5 ? parseKey(parts[4]) : defaultKey(recipeId, attribute.key(), operation);
-        return new RecipeAttributeModifierImpl(attribute.key(), operation, amount, duration, key);
+        Key modifierKey = parts.length == 5 ? parseKey(parts[4]) : defaultKey(recipeId, attribute.key(), operation);
+        return new RecipeAttributeModifierImpl(new AttributeModifierId(attribute.key(), modifierKey), operation, amount, duration);
     }
 
     @VisibleForTesting
@@ -152,5 +156,17 @@ public record RecipeAttributeModifierImpl(Key attributeKey, AttributeModifierOpe
             case ADD_SCALAR -> "add_multiplied_base";
             case MULTIPLY_SCALAR_1 -> "add_multiplied_total";
         };
+    }
+
+    @Override
+    public @NonNull AttributeEffect sample(Random random) {
+        return new AttributeEffect(
+                attributeModifierId,
+                operation,
+                new AttributeEffectInstance(
+                        amountRange.getRandom(random),
+                        random.nextLong(durationRange.start(), durationRange.stop() + 1)
+                )
+        );
     }
 }

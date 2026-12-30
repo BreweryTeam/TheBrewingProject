@@ -1,21 +1,35 @@
 package dev.jsinco.brewery.api.recipe;
 
+import dev.jsinco.brewery.api.effect.attribute.AttributeEffect;
+import dev.jsinco.brewery.api.effect.attribute.AttributeModifierId;
+import dev.jsinco.brewery.api.effect.attribute.AttributeModifierOperation;
 import dev.jsinco.brewery.api.math.RangeD;
 import dev.jsinco.brewery.api.moment.Interval;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import org.jspecify.annotations.NonNull;
 
+import java.util.Random;
+import java.util.concurrent.ThreadLocalRandom;
+
 public interface RecipeAttributeModifier {
+
+    @NonNull AttributeModifierId attributeModifierId();
 
     /**
      * @return The key of the attribute to modify
      */
-    @NonNull Key attributeKey();
+    default @NonNull Key attributeKey() {
+        return attributeModifierId().attributeKey();
+    }
 
     /**
-     * @return The attribute modifier's operation to perform
+     * @return The unique key (per attribute) of the attribute modifier.
      */
+    default @NonNull Key modifierKey() {
+        return attributeModifierId().modifierKey();
+    }
+
     @NonNull AttributeModifierOperation operation();
 
     /**
@@ -28,13 +42,11 @@ public interface RecipeAttributeModifier {
      */
     @NonNull Interval durationRange();
 
-    /**
-     * The unique key of the attribute modifier. If a player already has an attribute modifier with the same key,
-     * applying this modifier will overwrite the old modifier.
-     *
-     * @return The key of the modifier
-     */
-    @NonNull Key modifierKey();
-
     @NonNull Component displayName();
+
+    @NonNull AttributeEffect sample(Random random);
+
+    default @NonNull AttributeEffect sample() {
+        return sample(ThreadLocalRandom.current());
+    }
 }

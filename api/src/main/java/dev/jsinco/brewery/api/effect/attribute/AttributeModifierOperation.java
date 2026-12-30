@@ -1,4 +1,4 @@
-package dev.jsinco.brewery.api.recipe;
+package dev.jsinco.brewery.api.effect.attribute;
 
 /**
  * An operation an attribute modifier can perform.

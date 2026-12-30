@@ -1,9 +1,10 @@
 package dev.jsinco.brewery.bukkit.recipe;
 
 import com.google.common.base.Preconditions;
+import dev.jsinco.brewery.api.effect.attribute.AttributeModifierId;
 import dev.jsinco.brewery.api.math.RangeD;
 import dev.jsinco.brewery.api.moment.Interval;
-import dev.jsinco.brewery.api.recipe.AttributeModifierOperation;
+import dev.jsinco.brewery.api.effect.attribute.AttributeModifierOperation;
 import dev.jsinco.brewery.api.recipe.RecipeAttributeModifier;
 import org.bukkit.NamespacedKey;
 import org.bukkit.persistence.ListPersistentDataType;
@@ -48,6 +49,6 @@ public class RecipeAttributeModifierPersistentDataType implements PersistentData
         Interval duration = Interval.parseString(split[3]);
         NamespacedKey modifierKey = NamespacedKey.fromString(split[4]);
         Preconditions.checkArgument(modifierKey != null, "Invalid attribute modifier key: " + split[4]);
-        return new RecipeAttributeModifierImpl(attributeKey, operation, amount, duration, modifierKey);
+        return new RecipeAttributeModifierImpl(new AttributeModifierId(attributeKey, modifierKey), operation, amount, duration);
     }
 }

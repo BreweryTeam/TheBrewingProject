@@ -32,7 +32,7 @@ import dev.jsinco.brewery.bukkit.configuration.serializer.IntegrationEventSerial
 import dev.jsinco.brewery.bukkit.configuration.serializer.MaterialSerializer;
 import dev.jsinco.brewery.bukkit.configuration.serializer.UncheckedIngredientSerializer;
 import dev.jsinco.brewery.bukkit.database.SessionTypes;
-import dev.jsinco.brewery.bukkit.effect.AttributesManagerImpl;
+import dev.jsinco.brewery.bukkit.effect.attribute.AttributesManagerImpl;
 import dev.jsinco.brewery.bukkit.effect.DrunkEventManagerImpl;
 import dev.jsinco.brewery.bukkit.effect.event.ActiveEventsRegistry;
 import dev.jsinco.brewery.bukkit.effect.event.DrunkEventExecutor;

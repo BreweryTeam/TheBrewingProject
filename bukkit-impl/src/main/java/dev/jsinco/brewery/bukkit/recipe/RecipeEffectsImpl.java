@@ -4,6 +4,7 @@ import com.google.common.base.Preconditions;
 import com.google.common.collect.ImmutableMap;
 import dev.jsinco.brewery.api.effect.DrunkState;
 import dev.jsinco.brewery.api.effect.ModifierConsume;
+import dev.jsinco.brewery.api.effect.attribute.AttributeEffect;
 import dev.jsinco.brewery.api.effect.modifier.DrunkenModifier;
 import dev.jsinco.brewery.api.effect.modifier.ModifierDisplay;
 import dev.jsinco.brewery.api.event.DrunkEvent;
@@ -226,7 +227,10 @@ public class RecipeEffectsImpl implements RecipeEffects {
         getEffects().stream()
                 .map(RecipeEffectImpl::newPotionEffect)
                 .forEach(player::addPotionEffect);
-        TheBrewingProject.getInstance().getAttributesManager().apply(player, attributeModifiers);
+        List<AttributeEffect> sampledAttributeEffects = attributeModifiers.stream()
+                .map(RecipeAttributeModifier::sample)
+                .toList();
+        TheBrewingProject.getInstance().getAttributesManager().apply(player, sampledAttributeEffects);
     }
 
     public void applyTo(Projectile projectile) {

@@ -2,7 +2,7 @@ package dev.jsinco.brewery.bukkit.recipe;
 
 import dev.jsinco.brewery.api.math.RangeD;
 import dev.jsinco.brewery.api.moment.Interval;
-import dev.jsinco.brewery.api.recipe.AttributeModifierOperation;
+import dev.jsinco.brewery.api.effect.attribute.AttributeModifierOperation;
 import dev.jsinco.brewery.bukkit.testutil.TBPServerMock;
 import net.kyori.adventure.key.Key;
 import org.bukkit.attribute.Attribute;

@@ -2,7 +2,7 @@ package dev.jsinco.brewery.bukkit.api;
 
 import dev.jsinco.brewery.api.brew.BrewManager;
 import dev.jsinco.brewery.api.config.Configuration;
-import dev.jsinco.brewery.api.effect.AttributesManager;
+import dev.jsinco.brewery.api.effect.attribute.AttributesManager;
 import dev.jsinco.brewery.api.effect.DrunksManager;
 import dev.jsinco.brewery.api.effect.modifier.ModifierManager;
 import dev.jsinco.brewery.api.ingredient.IngredientManager;
