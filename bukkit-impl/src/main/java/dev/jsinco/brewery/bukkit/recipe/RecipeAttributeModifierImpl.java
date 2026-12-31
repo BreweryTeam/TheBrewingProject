@@ -52,9 +52,9 @@ public record RecipeAttributeModifierImpl(
             Map.entry("2", AttributeModifierOperation.ADD_MULTIPLIED_TOTAL)
     );
 
-    private static Key defaultKey(@NonNull String recipeId, Key attributeKey, AttributeModifierOperation operation) {
-        return TheBrewingProject.key("brew/" + sanitizeKeyPart(recipeId)
-                + "/" + attributeKey.namespace() + "/" + attributeKey.value()
+    private static Key defaultKey(Key attributeKey, AttributeModifierOperation operation) {
+        return TheBrewingProject.key("brew/" + attributeKey.namespace() +
+                "/" + attributeKey.value()
                 + "/" + operation.name().toLowerCase(Locale.ROOT));
     }
 
@@ -62,10 +62,6 @@ public record RecipeAttributeModifierImpl(
         String normalized = string.trim().toLowerCase(Locale.ROOT);
         Preconditions.checkArgument(!normalized.isEmpty(), "Attribute modifier key can not be empty");
         return TheBrewingProject.key(normalized);
-    }
-
-    private static String sanitizeKeyPart(String string) {
-        return string.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9._-]", "_");
     }
 
     @Override
@@ -86,7 +82,7 @@ public record RecipeAttributeModifierImpl(
     }
 
     // <attribute>/<amount>/<duration in seconds>[/<operation>[/<key>]]
-    public static RecipeAttributeModifierImpl parseConfig(@NonNull String string, @NonNull String recipeId, @Nullable String context) throws IllegalArgumentException {
+    public static RecipeAttributeModifierImpl parseConfig(@NonNull String string, @Nullable String context) throws IllegalArgumentException {
         String[] parts = string.trim().split("/");
         Preconditions.checkArgument(parts.length >= 3 && parts.length <= 5,
                 "Expected attribute modifier with format <attribute>/<amount>/<duration>[/<operation>[/<key>]], got: " + string);
@@ -101,7 +97,7 @@ public record RecipeAttributeModifierImpl(
         Preconditions.checkArgument(duration.start() >= 0 && duration.stop() >= duration.start(),
                 "Invalid duration for attribute modifier: " + parts[2]);
         AttributeModifierOperation operation = parts.length >= 4 ? parseOperation(parts[3]) : AttributeModifierOperation.ADD_VALUE;
-        Key modifierKey = parts.length == 5 ? parseKey(parts[4]) : defaultKey(recipeId, attribute.key(), operation);
+        Key modifierKey = parts.length == 5 ? parseKey(parts[4]) : defaultKey(attribute.key(), operation);
         return new RecipeAttributeModifierImpl(new AttributeModifierId(attribute.key(), modifierKey), operation, amount, duration);
     }
 

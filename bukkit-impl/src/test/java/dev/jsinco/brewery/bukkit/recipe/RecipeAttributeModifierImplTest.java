@@ -55,37 +55,33 @@ class RecipeAttributeModifierImplTest {
 
     @Test
     void parseConfig() {
-        RecipeAttributeModifierImpl modifier = RecipeAttributeModifierImpl.parseConfig("gravity/-0.08;-0.04/30-60/add_value", "Moon Juice", "test");
+        RecipeAttributeModifierImpl modifier = RecipeAttributeModifierImpl.parseConfig("gravity/-0.08;-0.04/30-60/add_value", "test");
         assertEquals(Key.key("minecraft", "gravity"), modifier.attributeKey());
         assertEquals(AttributeModifierOperation.ADD_VALUE, modifier.operation());
         assertEquals(new RangeD(-0.08, -0.04), modifier.amountRange());
         assertEquals(new Interval(600, 1200), modifier.durationRange());
-        assertEquals(Key.key("brewery", "brew/moon_juice/minecraft/gravity/add_number"), modifier.modifierKey());
+        assertEquals(Key.key("brewery", "brew/minecraft/gravity/add_value"), modifier.modifierKey());
 
-        RecipeAttributeModifierImpl defaultOperation = RecipeAttributeModifierImpl.parseConfig("minecraft:scale/0.5/10", "tiny", "test");
+        RecipeAttributeModifierImpl defaultOperation = RecipeAttributeModifierImpl.parseConfig("minecraft:scale/0.5/10", "test");
         assertEquals(AttributeModifierOperation.ADD_VALUE, defaultOperation.operation());
         assertEquals(new Interval(200, 200), defaultOperation.durationRange());
 
-        assertThrows(IllegalArgumentException.class, () -> RecipeAttributeModifierImpl.parseConfig("scale/0.5", "tiny", "test"));
+        assertThrows(IllegalArgumentException.class, () -> RecipeAttributeModifierImpl.parseConfig("scale/0.5", "test"));
 
-        RecipeAttributeModifierImpl manualKey = RecipeAttributeModifierImpl.parseConfig("scale/0.5/10/add_value/low_gravity", "tiny", "test");
+        RecipeAttributeModifierImpl manualKey = RecipeAttributeModifierImpl.parseConfig("scale/0.5/10/add_value/low_gravity", "test");
         assertEquals(Key.key("brewery", "low_gravity"), manualKey.modifierKey());
-        RecipeAttributeModifierImpl manualNamespacedKey = RecipeAttributeModifierImpl.parseConfig("scale/0.5/10/add_value/myserver:Low_Gravity", "tiny", "test");
+        RecipeAttributeModifierImpl manualNamespacedKey = RecipeAttributeModifierImpl.parseConfig("scale/0.5/10/add_value/myserver:Low_Gravity", "test");
         assertEquals(Key.key("myserver", "low_gravity"), manualNamespacedKey.modifierKey());
 
         assertEquals(
-                RecipeAttributeModifierImpl.parseConfig("scale/0.5/10", "tiny", "test").modifierKey(),
-                RecipeAttributeModifierImpl.parseConfig("scale/0.2/20", "tiny", "test").modifierKey()
-        );
-        assertNotEquals(
-                RecipeAttributeModifierImpl.parseConfig("scale/0.5/10", "tiny", "test").modifierKey(),
-                RecipeAttributeModifierImpl.parseConfig("scale/0.5/10", "huge", "test").modifierKey()
+                RecipeAttributeModifierImpl.parseConfig("scale/0.5/10", "test").modifierKey(),
+                RecipeAttributeModifierImpl.parseConfig("scale/0.2/20", "test").modifierKey()
         );
     }
 
     @Test
     void pdcRoundTrip() {
-        RecipeAttributeModifierImpl modifier = RecipeAttributeModifierImpl.parseConfig("gravity/-0.08;-0.04/30-60/add_multiplied_base/shared", "moon_juice", "test");
+        RecipeAttributeModifierImpl modifier = RecipeAttributeModifierImpl.parseConfig("gravity/-0.08;-0.04/30-60/add_multiplied_base/shared", "test");
         RecipeAttributeModifierPersistentDataType type = new RecipeAttributeModifierPersistentDataType();
         PersistentDataAdapterContext context = () -> null;
         assertEquals(modifier, type.fromPrimitive(type.toPrimitive(modifier, context), context));
