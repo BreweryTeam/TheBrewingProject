@@ -8,15 +8,15 @@ public enum AttributeModifierOperation {
     /**
      * Adds all of the modifiers' amounts to the base attribute.
      */
-    ADD_NUMBER("add_value"),
+    ADD_VALUE("add_value"),
     /**
      * Multiplies the base attribute by (1 + sum of modifiers' amounts).
      */
-    ADD_SCALAR("add_multiplied_base"),
+    ADD_MULTIPLIED_BASE("add_multiplied_base"),
     /**
-     * Multiplies the base attribute by (1 + modifiers' amounts) for every modifier.
+     * Multiplies the base attribute by (1 + modifiers' amount) for every modifier.
      */
-    MULTIPLY_SCALAR_1("add_multiplied_total");
+    ADD_MULTIPLIED_TOTAL("add_multiplied_total");
 
     private final String name;
 

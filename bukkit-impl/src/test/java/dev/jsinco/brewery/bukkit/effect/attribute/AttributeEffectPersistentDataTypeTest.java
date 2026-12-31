@@ -32,18 +32,18 @@ class AttributeEffectPersistentDataTypeTest {
         return List.of(
                 new AttributeEffect(
                         new AttributeModifierId(Key.key("test", "attribute"), Key.key("test", "modifier")),
-                        AttributeModifierOperation.ADD_NUMBER,
+                        AttributeModifierOperation.ADD_VALUE,
                         new AttributeEffectInstance(1.0, 1)
                 ),
                 new AttributeEffect(
                         new AttributeModifierId(Key.key("test", "attribute"), Key.key("test", "modifier")),
-                        AttributeModifierOperation.ADD_SCALAR,
+                        AttributeModifierOperation.ADD_MULTIPLIED_BASE,
                         new AttributeEffectInstance(2.0, 2,
                                 new AttributeEffectInstance(1.0, 1))
                 ),
                 new AttributeEffect(
                         new AttributeModifierId(Key.key("test", "attribute"), Key.key("test", "modifier")),
-                        AttributeModifierOperation.MULTIPLY_SCALAR_1,
+                        AttributeModifierOperation.ADD_MULTIPLIED_TOTAL,
                         new AttributeEffectInstance(3.0, 3,
                                 new AttributeEffectInstance(2.0, 2,
                                         new AttributeEffectInstance(1.0, 1)))

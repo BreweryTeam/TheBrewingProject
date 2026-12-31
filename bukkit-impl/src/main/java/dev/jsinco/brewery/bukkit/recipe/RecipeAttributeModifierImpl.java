@@ -29,27 +29,27 @@ public record RecipeAttributeModifierImpl(
 
     private static final Map<String, AttributeModifierOperation> OPERATION_ALIASES = Map.ofEntries(
 
-            Map.entry("add_number", AttributeModifierOperation.ADD_NUMBER),
-            Map.entry("add_value", AttributeModifierOperation.ADD_NUMBER),
-            Map.entry("addition", AttributeModifierOperation.ADD_NUMBER),
-            Map.entry("add", AttributeModifierOperation.ADD_NUMBER),
-            Map.entry("value", AttributeModifierOperation.ADD_NUMBER),
-            Map.entry("0", AttributeModifierOperation.ADD_NUMBER),
+            Map.entry("add_number", AttributeModifierOperation.ADD_VALUE),
+            Map.entry("add_value", AttributeModifierOperation.ADD_VALUE),
+            Map.entry("addition", AttributeModifierOperation.ADD_VALUE),
+            Map.entry("add", AttributeModifierOperation.ADD_VALUE),
+            Map.entry("value", AttributeModifierOperation.ADD_VALUE),
+            Map.entry("0", AttributeModifierOperation.ADD_VALUE),
 
-            Map.entry("add_scalar", AttributeModifierOperation.ADD_SCALAR),
-            Map.entry("add_multiplied_base", AttributeModifierOperation.ADD_SCALAR),
-            Map.entry("multiply_base", AttributeModifierOperation.ADD_SCALAR),
-            Map.entry("base", AttributeModifierOperation.ADD_SCALAR),
-            Map.entry("1", AttributeModifierOperation.ADD_SCALAR),
+            Map.entry("add_scalar", AttributeModifierOperation.ADD_MULTIPLIED_BASE),
+            Map.entry("add_multiplied_base", AttributeModifierOperation.ADD_MULTIPLIED_BASE),
+            Map.entry("multiply_base", AttributeModifierOperation.ADD_MULTIPLIED_BASE),
+            Map.entry("base", AttributeModifierOperation.ADD_MULTIPLIED_BASE),
+            Map.entry("1", AttributeModifierOperation.ADD_MULTIPLIED_BASE),
 
-            Map.entry("multiply_scalar_1", AttributeModifierOperation.MULTIPLY_SCALAR_1),
-            Map.entry("multiply_scalar", AttributeModifierOperation.MULTIPLY_SCALAR_1),
-            Map.entry("add_scalar_1", AttributeModifierOperation.MULTIPLY_SCALAR_1),
-            Map.entry("add_multiplied_total", AttributeModifierOperation.MULTIPLY_SCALAR_1),
-            Map.entry("multiply_total", AttributeModifierOperation.MULTIPLY_SCALAR_1),
-            Map.entry("multiply", AttributeModifierOperation.MULTIPLY_SCALAR_1),
-            Map.entry("total", AttributeModifierOperation.MULTIPLY_SCALAR_1),
-            Map.entry("2", AttributeModifierOperation.MULTIPLY_SCALAR_1)
+            Map.entry("multiply_scalar_1", AttributeModifierOperation.ADD_MULTIPLIED_TOTAL),
+            Map.entry("multiply_scalar", AttributeModifierOperation.ADD_MULTIPLIED_TOTAL),
+            Map.entry("add_scalar_1", AttributeModifierOperation.ADD_MULTIPLIED_TOTAL),
+            Map.entry("add_multiplied_total", AttributeModifierOperation.ADD_MULTIPLIED_TOTAL),
+            Map.entry("multiply_total", AttributeModifierOperation.ADD_MULTIPLIED_TOTAL),
+            Map.entry("multiply", AttributeModifierOperation.ADD_MULTIPLIED_TOTAL),
+            Map.entry("total", AttributeModifierOperation.ADD_MULTIPLIED_TOTAL),
+            Map.entry("2", AttributeModifierOperation.ADD_MULTIPLIED_TOTAL)
     );
 
     private static Key defaultKey(@NonNull String recipeId, Key attributeKey, AttributeModifierOperation operation) {
@@ -100,7 +100,7 @@ public record RecipeAttributeModifierImpl(
         Interval duration = Interval.parseString(parts[2].trim()).multiply(Moment.SECOND);
         Preconditions.checkArgument(duration.start() >= 0 && duration.stop() >= duration.start(),
                 "Invalid duration for attribute modifier: " + parts[2]);
-        AttributeModifierOperation operation = parts.length >= 4 ? parseOperation(parts[3]) : AttributeModifierOperation.ADD_NUMBER;
+        AttributeModifierOperation operation = parts.length >= 4 ? parseOperation(parts[3]) : AttributeModifierOperation.ADD_VALUE;
         Key modifierKey = parts.length == 5 ? parseKey(parts[4]) : defaultKey(recipeId, attribute.key(), operation);
         return new RecipeAttributeModifierImpl(new AttributeModifierId(attribute.key(), modifierKey), operation, amount, duration);
     }
@@ -135,7 +135,6 @@ public record RecipeAttributeModifierImpl(
         return namespacedKey == null ? null : Registry.ATTRIBUTE.get(namespacedKey);
     }
 
-    @VisibleForTesting
     public static @NonNull AttributeModifierOperation parseOperation(@NonNull String string) {
         String normalized = string.trim().toLowerCase(Locale.ROOT)
                 .replace('-', '_')
@@ -152,9 +151,9 @@ public record RecipeAttributeModifierImpl(
 
     private static String operationName(AttributeModifierOperation operation) {
         return switch (operation) {
-            case ADD_NUMBER -> "add_value";
-            case ADD_SCALAR -> "add_multiplied_base";
-            case MULTIPLY_SCALAR_1 -> "add_multiplied_total";
+            case ADD_VALUE -> "add_value";
+            case ADD_MULTIPLIED_BASE -> "add_multiplied_base";
+            case ADD_MULTIPLIED_TOTAL -> "add_multiplied_total";
         };
     }
 

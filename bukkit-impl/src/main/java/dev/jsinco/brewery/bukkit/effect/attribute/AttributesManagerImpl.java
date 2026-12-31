@@ -251,9 +251,9 @@ public class AttributesManagerImpl implements AttributesManager, Listener {
 
     private static AttributeModifier.Operation toBukkitOperation(AttributeModifierOperation operation) {
         return switch (operation) {
-            case ADD_NUMBER -> AttributeModifier.Operation.ADD_NUMBER;
-            case ADD_SCALAR -> AttributeModifier.Operation.ADD_SCALAR;
-            case MULTIPLY_SCALAR_1 -> AttributeModifier.Operation.MULTIPLY_SCALAR_1;
+            case ADD_VALUE -> AttributeModifier.Operation.ADD_NUMBER;
+            case ADD_MULTIPLIED_BASE -> AttributeModifier.Operation.ADD_SCALAR;
+            case ADD_MULTIPLIED_TOTAL -> AttributeModifier.Operation.MULTIPLY_SCALAR_1;
         };
     }
 }

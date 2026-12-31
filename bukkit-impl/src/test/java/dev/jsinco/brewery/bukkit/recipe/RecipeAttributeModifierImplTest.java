@@ -43,13 +43,13 @@ class RecipeAttributeModifierImplTest {
 
     @Test
     void parseOperation() {
-        assertEquals(AttributeModifierOperation.ADD_NUMBER, RecipeAttributeModifierImpl.parseOperation("add_value"));
-        assertEquals(AttributeModifierOperation.ADD_NUMBER, RecipeAttributeModifierImpl.parseOperation("ADD_NUMBER"));
-        assertEquals(AttributeModifierOperation.ADD_SCALAR, RecipeAttributeModifierImpl.parseOperation("add_multiplied_base"));
-        assertEquals(AttributeModifierOperation.ADD_SCALAR, RecipeAttributeModifierImpl.parseOperation("add-scalar"));
-        assertEquals(AttributeModifierOperation.MULTIPLY_SCALAR_1, RecipeAttributeModifierImpl.parseOperation("multiply_scalar_1"));
-        assertEquals(AttributeModifierOperation.MULTIPLY_SCALAR_1, RecipeAttributeModifierImpl.parseOperation("add_scalar_1"));
-        assertEquals(AttributeModifierOperation.MULTIPLY_SCALAR_1, RecipeAttributeModifierImpl.parseOperation("minecraft:add_multiplied_total"));
+        assertEquals(AttributeModifierOperation.ADD_VALUE, RecipeAttributeModifierImpl.parseOperation("add_value"));
+        assertEquals(AttributeModifierOperation.ADD_VALUE, RecipeAttributeModifierImpl.parseOperation("ADD_NUMBER"));
+        assertEquals(AttributeModifierOperation.ADD_MULTIPLIED_BASE, RecipeAttributeModifierImpl.parseOperation("add_multiplied_base"));
+        assertEquals(AttributeModifierOperation.ADD_MULTIPLIED_BASE, RecipeAttributeModifierImpl.parseOperation("add-scalar"));
+        assertEquals(AttributeModifierOperation.ADD_MULTIPLIED_TOTAL, RecipeAttributeModifierImpl.parseOperation("multiply_scalar_1"));
+        assertEquals(AttributeModifierOperation.ADD_MULTIPLIED_TOTAL, RecipeAttributeModifierImpl.parseOperation("add_scalar_1"));
+        assertEquals(AttributeModifierOperation.ADD_MULTIPLIED_TOTAL, RecipeAttributeModifierImpl.parseOperation("minecraft:add_multiplied_total"));
         assertThrows(IllegalArgumentException.class, () -> RecipeAttributeModifierImpl.parseOperation("nonsense"));
     }
 
@@ -57,13 +57,13 @@ class RecipeAttributeModifierImplTest {
     void parseConfig() {
         RecipeAttributeModifierImpl modifier = RecipeAttributeModifierImpl.parseConfig("gravity/-0.08;-0.04/30-60/add_value", "Moon Juice", "test");
         assertEquals(Key.key("minecraft", "gravity"), modifier.attributeKey());
-        assertEquals(AttributeModifierOperation.ADD_NUMBER, modifier.operation());
+        assertEquals(AttributeModifierOperation.ADD_VALUE, modifier.operation());
         assertEquals(new RangeD(-0.08, -0.04), modifier.amountRange());
         assertEquals(new Interval(600, 1200), modifier.durationRange());
         assertEquals(Key.key("brewery", "brew/moon_juice/minecraft/gravity/add_number"), modifier.modifierKey());
 
         RecipeAttributeModifierImpl defaultOperation = RecipeAttributeModifierImpl.parseConfig("minecraft:scale/0.5/10", "tiny", "test");
-        assertEquals(AttributeModifierOperation.ADD_NUMBER, defaultOperation.operation());
+        assertEquals(AttributeModifierOperation.ADD_VALUE, defaultOperation.operation());
         assertEquals(new Interval(200, 200), defaultOperation.durationRange());
 
         assertThrows(IllegalArgumentException.class, () -> RecipeAttributeModifierImpl.parseConfig("scale/0.5", "tiny", "test"));

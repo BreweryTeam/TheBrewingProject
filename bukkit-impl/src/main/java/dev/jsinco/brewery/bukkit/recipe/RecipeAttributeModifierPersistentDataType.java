@@ -39,7 +39,7 @@ public class RecipeAttributeModifierPersistentDataType implements PersistentData
         Preconditions.checkArgument(split.length == 5, "Invalid attribute modifier data: " + primitive);
         NamespacedKey attributeKey = NamespacedKey.fromString(split[0]);
         Preconditions.checkArgument(attributeKey != null, "Attribute key can not be null");
-        AttributeModifierOperation operation = AttributeModifierOperation.valueOf(split[1]);
+        AttributeModifierOperation operation = RecipeAttributeModifierImpl.parseOperation(split[1]);
         RangeD amount;
         try {
             amount = RangeD.fromString(split[2]);
