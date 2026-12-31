@@ -3,7 +3,7 @@ package dev.jsinco.brewery.bukkit.effect.attribute;
 import dev.jsinco.brewery.api.effect.attribute.*;
 import dev.jsinco.brewery.bukkit.TheBrewingProject;
 import dev.jsinco.brewery.api.util.Logger;
-import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
+import net.kyori.adventure.key.Key;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
@@ -18,25 +18,48 @@ import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 
 import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
 
 public class AttributesManagerImpl implements AttributesManager, Listener {
 
-    private final ConcurrentHashMap<UUID, Map<AttributeModifierId, AttributeEffect>> activeEffects = new ConcurrentHashMap<>();
-    private final ConcurrentHashMap<UUID, ScheduledTask> tickTasks = new ConcurrentHashMap<>();
+    private static final NamespacedKey ATTRIBUTE_EFFECTS = TheBrewingProject.key("attribute_effects");
 
     @Override
-    public Map<AttributeModifierId, AttributeEffect> getActiveEffects(UUID playerUuid) {
-        return Collections.unmodifiableMap(activeEffects.getOrDefault(playerUuid, Collections.emptyMap()));
+    public List<AttributeEffect> getActiveEffects(UUID playerUuid) {
+        Player player = Bukkit.getPlayer(playerUuid);
+        if (player == null) {
+            throw new IllegalStateException("UUID " + playerUuid + " is not an online player");
+        }
+        if (!Bukkit.isOwnedByCurrentRegion(player)) {
+            throw new IllegalStateException("Player " + player + " is not owned by current region");
+        }
+        return getActiveEffects(player);
+    }
+
+    public List<AttributeEffect> getActiveEffects(Player player) {
+        return player.getPersistentDataContainer().getOrDefault(ATTRIBUTE_EFFECTS, AttributeEffectPersistentDataType.LIST, List.of());
+    }
+
+    @Override
+    public void apply(UUID playerUuid, AttributeEffect effect) {
+        Player player = Bukkit.getPlayer(playerUuid);
+        if (player == null) {
+            throw new IllegalStateException("UUID " + playerUuid + " is not an online player");
+        }
+        apply(player, effect);
     }
 
     @Override
     public void apply(UUID playerUuid, Collection<? extends AttributeEffect> effects) {
         Player player = Bukkit.getPlayer(playerUuid);
         if (player == null) {
-            return;
+            throw new IllegalStateException("UUID " + playerUuid + " is not an online player");
         }
         apply(player, effects);
+    }
+
+    public void apply(Player player, AttributeEffect effect) {
+        apply(player, List.of(effect));
     }
 
     public void apply(Player player, Collection<? extends AttributeEffect> effects) {
@@ -47,71 +70,82 @@ public class AttributesManagerImpl implements AttributesManager, Listener {
             player.getScheduler().run(TheBrewingProject.getInstance(), ignored -> apply(player, effects), null);
             return;
         }
-        Map<AttributeModifierId, AttributeEffect> playerEffects = activeEffects.computeIfAbsent(player.getUniqueId(), ignored -> new ConcurrentHashMap<>());
+
+        List<AttributeEffect> currentEffects = getActiveEffects(player);
+        Map<AttributeModifierId, AttributeEffect> mergedEffects = new HashMap<>();
+        currentEffects.forEach(effect -> mergedEffects.put(effect.attributeModifierId(), effect));
         for (AttributeEffect effect : effects) {
-            Attribute attribute = Registry.ATTRIBUTE.get(effect.attributeKey());
-            if (attribute == null) {
-                continue;
-            }
-            AttributeInstance instance = player.getAttribute(attribute);
-            if (instance == null) {
-                continue;
-            }
-            long duration = effect.duration();
-            if (duration <= 0) {
-                continue;
-            }
-            removeFrom(player, effect);
-            AttributeEffect mergedEffect = playerEffects.merge(effect.attributeModifierId(), effect, AttributeEffect::combine);
-            addTo(player, mergedEffect);
+            AttributeEffect combinedEffect = mergedEffects.merge(effect.attributeModifierId(), effect, AttributeEffect::combine);
+            removeModifier(player, effect.attributeModifierId());
+            addModifier(player, combinedEffect);
         }
-        if (playerEffects.isEmpty()) {
-            activeEffects.remove(player.getUniqueId());
-            return;
-        }
-        ensureTicking(player);
+
+        List<AttributeEffect> effectsToApply = mergedEffects.values().stream().toList();
+        setEffects(player, effectsToApply);
     }
 
     @Override
     public void remove(UUID playerUuid, AttributeModifierId attributeModifierId) {
         Player player = Bukkit.getPlayer(playerUuid);
         if (player == null) {
-            return;
+            throw new IllegalStateException("UUID " + playerUuid + " is not an online player");
         }
         remove(player, attributeModifierId);
     }
 
     public void remove(Player player, AttributeModifierId attributeModifierId) {
+        removeWhere(player, effect -> effect.attributeModifierId().equals(attributeModifierId));
+    }
+
+    @Override
+    public void removeAll(UUID playerUuid, Key attributeKey) {
+        Player player = Bukkit.getPlayer(playerUuid);
+        if (player == null) {
+            throw new IllegalStateException("UUID " + playerUuid + " is not an online player");
+        }
+        removeAll(player, attributeKey);
+    }
+
+    public void removeAll(Player player, Key attributeKey) {
+        removeWhere(player, effect -> effect.attributeKey().equals(attributeKey));
+    }
+
+    private void removeWhere(Player player, Predicate<AttributeEffect> predicate) {
         if (!Bukkit.isOwnedByCurrentRegion(player)) {
-            player.getScheduler().run(TheBrewingProject.getInstance(), ignored -> remove(player, attributeModifierId), null);
+            player.getScheduler().run(TheBrewingProject.getInstance(), ignored -> removeWhere(player, predicate), null);
             return;
         }
-        Map<AttributeModifierId, AttributeEffect> playerEffects = activeEffects.get(player.getUniqueId());
-        AttributeEffect removedEffect = playerEffects.remove(attributeModifierId);
-        if (removedEffect != null) {
-            removeFrom(player, removedEffect);
+
+        List<AttributeEffect> currentEffects = getActiveEffects(player);
+        if (currentEffects == null || currentEffects.isEmpty()) {
+            return;
         }
+        List<AttributeEffect> keptEffects = new ArrayList<>();
+        for (AttributeEffect effect : currentEffects) {
+            if (predicate.test(effect)) {
+                removeModifier(player, effect.attributeModifierId());
+            } else {
+                keptEffects.add(effect);
+            }
+        }
+        setEffects(player, keptEffects);
     }
 
     @Override
     public void clear(UUID playerUuid) {
         Player player = Bukkit.getPlayer(playerUuid);
         if (player == null) {
-            return;
+            throw new IllegalStateException("UUID " + playerUuid + " is not an online player");
         }
         clear(player);
     }
 
     public void clear(Player player) {
-        ScheduledTask task = tickTasks.remove(player.getUniqueId());
-        if (task != null) {
-            task.cancel();
-        }
-        Map<AttributeModifierId, AttributeEffect> playerEffects = activeEffects.remove(player.getUniqueId());
-        if (playerEffects == null) {
+        if (!Bukkit.isOwnedByCurrentRegion(player)) {
+            player.getScheduler().run(TheBrewingProject.getInstance(), ignored -> clear(player), null);
             return;
         }
-        playerEffects.values().forEach(effect -> removeFrom(player, effect));
+        clearEffects(player);
     }
 
     public void clearAll() {
@@ -122,19 +156,31 @@ public class AttributesManagerImpl implements AttributesManager, Listener {
                 Logger.logErr(e);
             }
         }
-        activeEffects.clear();
-        tickTasks.clear();
     }
 
     @EventHandler
     public void onPlayerJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
-        Map<AttributeModifierId, AttributeEffect> playerEffects = activeEffects.get(player.getUniqueId());
-        if (playerEffects == null || playerEffects.isEmpty()) {
-            return;
+        List<AttributeEffect> effects = null;
+        try {
+            // PDC evaluation is lazy, create a new list to force deserialization
+            // Necessary so errors occur here instead of outside the try/catch scope
+            effects = new ArrayList<>(getActiveEffects(player));
+        } catch (IllegalArgumentException | NullPointerException e) {
+            Logger.logAndTrackErr(e);
+            Logger.logErr("Exception occurred while reading player attribute effects PDC, resetting!");
+            clearEffects(player);
         }
-        playerEffects.values().forEach(activeEffect -> addTo(player, activeEffect));
-        ensureTicking(player);
+        if (effects != null) {
+            effects.forEach(effect -> addModifier(player, effect));
+        }
+
+        player.getScheduler().runAtFixedRate(
+                TheBrewingProject.getInstance(),
+                ignored -> tick(player),
+                null,
+                1, 1
+        );
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -142,51 +188,41 @@ public class AttributesManagerImpl implements AttributesManager, Listener {
         clear(event.getPlayer());
     }
 
-    private void ensureTicking(Player player) {
-        UUID uuid = player.getUniqueId();
-        ScheduledTask existing = tickTasks.get(uuid);
-        if (existing != null && !existing.isCancelled()) {
+    private void tick(Player player) {
+        List<AttributeEffect> effects = getActiveEffects(player);
+        if (effects == null) {
             return;
         }
-        ScheduledTask task = player.getScheduler().runAtFixedRate(
-                TheBrewingProject.getInstance(),
-                scheduledTask -> tick(player, scheduledTask),
-                () -> tickTasks.remove(uuid),
-                1, 1
-        );
-        if (task != null) {
-            tickTasks.put(uuid, task);
-        }
-    }
 
-    private void tick(Player player, ScheduledTask task) {
-        UUID uuid = player.getUniqueId();
-        Map<AttributeModifierId, AttributeEffect> playerEffects = activeEffects.get(uuid);
-        if (playerEffects == null) {
-            return;
-        }
-        Map<AttributeModifierId, AttributeEffect> tickedEffects = new HashMap<>();
-        Iterator<AttributeEffect> iterator = playerEffects.values().iterator();
-        while (iterator.hasNext()) {
-            AttributeEffect activeEffect = iterator.next();
-            AttributeEffect ticked = activeEffect.tick();
-            if (ticked == null) {
-                iterator.remove();
-                removeFrom(player, activeEffect);
+        List<AttributeEffect> tickedEffects = new ArrayList<>();
+        for (AttributeEffect effect : effects) {
+            AttributeEffect ticked = effect.tick();
+            if (ticked != null) {
+                tickedEffects.add(ticked);
+                if (ticked.amount() != effect.amount()) {
+                    removeModifier(player, effect.attributeModifierId());
+                    addModifier(player, ticked);
+                }
             } else {
-                tickedEffects.put(ticked.attributeModifierId(), ticked);
+                removeModifier(player, effect.attributeModifierId());
             }
         }
-        if (playerEffects.isEmpty()) {
-            activeEffects.remove(uuid, playerEffects);
-            task.cancel();
-            tickTasks.remove(uuid, task);
+        setEffects(player, tickedEffects);
+    }
+
+    private static void setEffects(Player player, List<AttributeEffect> effects) {
+        if (effects.isEmpty()) {
+            player.getPersistentDataContainer().remove(ATTRIBUTE_EFFECTS);
         } else {
-            playerEffects.putAll(tickedEffects);
+            player.getPersistentDataContainer().set(ATTRIBUTE_EFFECTS, AttributeEffectPersistentDataType.LIST, effects);
         }
     }
 
-    private static void addTo(Player player, AttributeEffect effect) {
+    private static void clearEffects(Player player) {
+        player.getPersistentDataContainer().remove(ATTRIBUTE_EFFECTS);
+    }
+
+    private static void addModifier(Player player, AttributeEffect effect) {
         Attribute attribute = Registry.ATTRIBUTE.get(effect.attributeKey());
         if (attribute == null) {
             return;
@@ -201,8 +237,8 @@ public class AttributesManagerImpl implements AttributesManager, Listener {
         instance.addTransientModifier(modifier);
     }
 
-    private static void removeFrom(Player player, AttributeEffect effect) {
-        Attribute attribute = Registry.ATTRIBUTE.get(effect.attributeKey());
+    private static void removeModifier(Player player, AttributeModifierId id) {
+        Attribute attribute = Registry.ATTRIBUTE.get(id.attributeKey());
         if (attribute == null) {
             return;
         }
@@ -210,7 +246,7 @@ public class AttributesManagerImpl implements AttributesManager, Listener {
         if (instance == null) {
             return;
         }
-        instance.removeModifier(effect.modifierKey());
+        instance.removeModifier(id.modifierKey());
     }
 
     private static AttributeModifier.Operation toBukkitOperation(AttributeModifierOperation operation) {
