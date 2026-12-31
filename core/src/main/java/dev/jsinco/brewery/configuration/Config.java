@@ -61,6 +61,10 @@ public class Config extends OkaeriConfig implements Configuration {
             "This only converts brews when a recipe with matching id is configured in TBP"})
     private List<Long> breweryxMigrationSeeds = List.of();
 
+    @CustomKey("clear-attribute-modifiers-when-drinking-milk")
+    @Comment("Whether drinking milk clears all temporary attribute modifiers applied by brews")
+    private boolean clearAttributeModifiersWhenDrinkingMilk = true;
+
     @CustomKey("empty-any-drink-using-hopper")
     @Comment("Empty any drink when right-clicking a hopper. If false, only applies to failed brews")
     private boolean emptyAnyDrinkUsingHopper = false;
@@ -184,6 +188,10 @@ public class Config extends OkaeriConfig implements Configuration {
 
     public List<Long> breweryxMigrationSeeds() {
         return this.breweryxMigrationSeeds;
+    }
+
+    public boolean clearAttributeModifiersWhenDrinkingMilk() {
+        return clearAttributeModifiersWhenDrinkingMilk;
     }
 
     public boolean emptyAnyDrinkUsingHopper() {

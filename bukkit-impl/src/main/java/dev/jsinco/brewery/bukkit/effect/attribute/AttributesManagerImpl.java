@@ -3,8 +3,10 @@ package dev.jsinco.brewery.bukkit.effect.attribute;
 import dev.jsinco.brewery.api.effect.attribute.*;
 import dev.jsinco.brewery.bukkit.TheBrewingProject;
 import dev.jsinco.brewery.api.util.Logger;
+import dev.jsinco.brewery.configuration.Config;
 import net.kyori.adventure.key.Key;
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
 import org.bukkit.attribute.Attribute;
@@ -15,6 +17,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 
 import java.util.*;
@@ -145,6 +148,8 @@ public class AttributesManagerImpl implements AttributesManager, Listener {
             player.getScheduler().run(TheBrewingProject.getInstance(), ignored -> clear(player), null);
             return;
         }
+        List<AttributeEffect> effects = getActiveEffects(player);
+        effects.forEach(effect -> removeModifier(player, effect.attributeModifierId()));
         clearEffects(player);
     }
 
@@ -186,6 +191,13 @@ public class AttributesManagerImpl implements AttributesManager, Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlayerDeath(PlayerDeathEvent event) {
         clear(event.getPlayer());
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onPlayerItemConsume(PlayerItemConsumeEvent event) {
+        if (Config.config().clearAttributeModifiersWhenDrinkingMilk() && event.getItem().getType() == Material.MILK_BUCKET) {
+            clear(event.getPlayer());
+        }
     }
 
     private void tick(Player player) {
