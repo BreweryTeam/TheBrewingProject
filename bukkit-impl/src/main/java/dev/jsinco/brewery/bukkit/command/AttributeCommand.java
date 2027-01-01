@@ -80,6 +80,9 @@ public class AttributeCommand {
         }
 
         CommandSender sender = context.getSource().getSender();
+        MessageUtil.message(sender, "tbp.command.attribute.get.header",
+                BukkitMessageUtil.getPlayerTagResolver(player)
+        );
         List<AttributeEffect> effects = TheBrewingProject.getInstance().getAttributesManager().getActiveEffects(player);
         if (effects.isEmpty()) {
             sender.sendMessage(Component.translatable("tbp.command.attribute.get.none-active"));
