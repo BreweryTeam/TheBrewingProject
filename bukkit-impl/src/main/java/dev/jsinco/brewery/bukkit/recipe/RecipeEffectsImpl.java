@@ -4,10 +4,12 @@ import com.google.common.base.Preconditions;
 import com.google.common.collect.ImmutableMap;
 import dev.jsinco.brewery.api.effect.DrunkState;
 import dev.jsinco.brewery.api.effect.ModifierConsume;
+import dev.jsinco.brewery.api.effect.attribute.AttributeEffect;
 import dev.jsinco.brewery.api.effect.modifier.DrunkenModifier;
 import dev.jsinco.brewery.api.effect.modifier.ModifierDisplay;
 import dev.jsinco.brewery.api.event.DrunkEvent;
 import dev.jsinco.brewery.api.event.EventData;
+import dev.jsinco.brewery.api.recipe.RecipeAttributeModifier;
 import dev.jsinco.brewery.api.recipe.RecipeEffect;
 import dev.jsinco.brewery.api.recipe.RecipeEffects;
 import dev.jsinco.brewery.api.util.BreweryKey;
@@ -63,14 +65,14 @@ public class RecipeEffectsImpl implements RecipeEffects {
             .build();
 
     private final @NonNull List<RecipeEffectImpl> effects;
-    private final @NonNull List<RecipeAttributeModifierImpl> attributeModifiers;
+    private final @NonNull List<RecipeAttributeModifier> attributeModifiers;
     private final @Nullable String title;
     private final @Nullable String message;
     private final @Nullable String actionBar;
     private final @NonNull Map<DrunkenModifier, Double> modifiers;
     private final @NonNull List<EventData> events;
 
-    private RecipeEffectsImpl(@NonNull List<RecipeEffectImpl> effects, @NonNull List<RecipeAttributeModifierImpl> attributeModifiers,
+    private RecipeEffectsImpl(@NonNull List<RecipeEffectImpl> effects, @NonNull List<RecipeAttributeModifier> attributeModifiers,
                               @Nullable String title, @Nullable String message,
                               @Nullable String actionBar, @NonNull List<EventData> events, @NonNull Map<DrunkenModifier, Double> modifiers) {
         this.effects = effects;
@@ -225,7 +227,10 @@ public class RecipeEffectsImpl implements RecipeEffects {
         getEffects().stream()
                 .map(RecipeEffectImpl::newPotionEffect)
                 .forEach(player::addPotionEffect);
-        TheBrewingProject.getInstance().getBrewAttributeModifierManager().apply(player, attributeModifiers);
+        List<AttributeEffect> sampledAttributeEffects = attributeModifiers.stream()
+                .map(RecipeAttributeModifier::sample)
+                .toList();
+        TheBrewingProject.getInstance().getAttributesManager().apply(player, sampledAttributeEffects);
     }
 
     public void applyTo(Projectile projectile) {
@@ -281,8 +286,8 @@ public class RecipeEffectsImpl implements RecipeEffects {
         return this.effects;
     }
 
-    @NonNull
-    public List<RecipeAttributeModifierImpl> getAttributeModifiers() {
+    @Override
+    public List<RecipeAttributeModifier> attributeModifiers() {
         return this.attributeModifiers;
     }
 
@@ -309,7 +314,7 @@ public class RecipeEffectsImpl implements RecipeEffects {
     public static class Builder implements dev.jsinco.brewery.api.util.Builder<RecipeEffectsImpl> {
 
         private List<RecipeEffectImpl> effects = List.of();
-        private List<RecipeAttributeModifierImpl> attributeModifiers = List.of();
+        private List<RecipeAttributeModifier> attributeModifiers = List.of();
         private @Nullable String title;
         private @Nullable String message;
         private @Nullable String actionBar;
@@ -322,7 +327,7 @@ public class RecipeEffectsImpl implements RecipeEffects {
             return this;
         }
 
-        public Builder attributeModifiers(@NonNull List<RecipeAttributeModifierImpl> attributeModifiers) {
+        public Builder attributeModifiers(@NonNull List<RecipeAttributeModifier> attributeModifiers) {
             Preconditions.checkNotNull(attributeModifiers);
             this.attributeModifiers = List.copyOf(attributeModifiers);
             return this;

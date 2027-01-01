@@ -1,20 +1,21 @@
 package dev.jsinco.brewery.bukkit.recipe;
 
 import com.google.common.base.Preconditions;
+import dev.jsinco.brewery.api.effect.attribute.AttributeModifierId;
+import dev.jsinco.brewery.api.math.RangeD;
 import dev.jsinco.brewery.api.moment.Interval;
+import dev.jsinco.brewery.api.effect.attribute.AttributeModifierOperation;
+import dev.jsinco.brewery.api.recipe.RecipeAttributeModifier;
 import org.bukkit.NamespacedKey;
-import org.bukkit.Registry;
-import org.bukkit.attribute.Attribute;
-import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.persistence.ListPersistentDataType;
 import org.bukkit.persistence.PersistentDataAdapterContext;
 import org.bukkit.persistence.PersistentDataType;
 import org.jspecify.annotations.NonNull;
 
-public class RecipeAttributeModifierPersistentDataType implements PersistentDataType<String, RecipeAttributeModifierImpl> {
+public class RecipeAttributeModifierPersistentDataType implements PersistentDataType<String, RecipeAttributeModifier> {
 
     private static final RecipeAttributeModifierPersistentDataType SINGLETON_INSTANCE = new RecipeAttributeModifierPersistentDataType();
-    public static final ListPersistentDataType<String, RecipeAttributeModifierImpl> INSTANCE = ListPersistentDataType.LIST.listTypeFrom(SINGLETON_INSTANCE);
+    public static final ListPersistentDataType<String, RecipeAttributeModifier> INSTANCE = ListPersistentDataType.LIST.listTypeFrom(SINGLETON_INSTANCE);
 
     @Override
     public @NonNull Class<String> getPrimitiveType() {
@@ -22,28 +23,32 @@ public class RecipeAttributeModifierPersistentDataType implements PersistentData
     }
 
     @Override
-    public @NonNull Class<RecipeAttributeModifierImpl> getComplexType() {
-        return RecipeAttributeModifierImpl.class;
+    public @NonNull Class<RecipeAttributeModifier> getComplexType() {
+        return RecipeAttributeModifier.class;
     }
 
     @Override
-    public @NonNull String toPrimitive(@NonNull RecipeAttributeModifierImpl complex, @NonNull PersistentDataAdapterContext context) {
-        return complex.attribute().getKey().asString() + "/" + complex.operation().name() + "/"
-                + complex.amountRange().asString() + "/" + complex.durationRange().asString() + "/" + complex.key().asString();
+    public @NonNull String toPrimitive(@NonNull RecipeAttributeModifier complex, @NonNull PersistentDataAdapterContext context) {
+        return complex.attributeKey().asString() + "/" + complex.operation().name() + "/"
+                + complex.amountRange() + "/" + complex.durationRange().asString() + "/" + complex.modifierKey().asString();
     }
 
     @Override
-    public @NonNull RecipeAttributeModifierImpl fromPrimitive(@NonNull String primitive, @NonNull PersistentDataAdapterContext context) {
+    public @NonNull RecipeAttributeModifier fromPrimitive(@NonNull String primitive, @NonNull PersistentDataAdapterContext context) {
         String[] split = primitive.split("/", 5);
         Preconditions.checkArgument(split.length == 5, "Invalid attribute modifier data: " + primitive);
-        NamespacedKey key = NamespacedKey.fromString(split[0]);
-        Attribute attribute = key == null ? null : Registry.ATTRIBUTE.get(key);
-        Preconditions.checkArgument(attribute != null, "Attribute can not be null");
-        AttributeModifier.Operation operation = AttributeModifier.Operation.valueOf(split[1]);
-        RecipeAttributeModifierImpl.DoubleRange amount = RecipeAttributeModifierImpl.DoubleRange.parse(split[2], "pdc#read");
+        NamespacedKey attributeKey = NamespacedKey.fromString(split[0]);
+        Preconditions.checkArgument(attributeKey != null, "Attribute key can not be null");
+        AttributeModifierOperation operation = RecipeAttributeModifierImpl.parseOperation(split[1]);
+        RangeD amount;
+        try {
+            amount = RangeD.fromString(split[2]);
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Invalid double range for amount in attribute-modifier at 'pdc#read'", e);
+        }
         Interval duration = Interval.parseString(split[3]);
         NamespacedKey modifierKey = NamespacedKey.fromString(split[4]);
         Preconditions.checkArgument(modifierKey != null, "Invalid attribute modifier key: " + split[4]);
-        return new RecipeAttributeModifierImpl(attribute, operation, amount, duration, modifierKey);
+        return new RecipeAttributeModifierImpl(new AttributeModifierId(attributeKey, modifierKey), operation, amount, duration);
     }
 }

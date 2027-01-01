@@ -175,7 +175,7 @@ public class BukkitRecipeResultReader implements RecipeResultReader<ItemStack> {
         qualityDataBuilder.addOptionalList(parseOptionalQFL(configurationSection, "effects"), effectParser(context), RecipeEffectsImpl.Builder::effects);
         qualityDataBuilder.addOptionalList(parseOptionalQFL(configurationSection, "events"), EventData::deserialize, RecipeEffectsImpl.Builder::eventData);
         qualityDataBuilder.addOptionalList(configurationSection.getStringList("attribute-modifiers"),
-                modifier -> RecipeAttributeModifierImpl.parseConfig(modifier, configurationSection.getName(), context), RecipeEffectsImpl.Builder::attributeModifiers);
+                modifier -> RecipeAttributeModifierImpl.parseConfig(modifier, context), RecipeEffectsImpl.Builder::attributeModifiers);
         qualityDataBuilder.add(parseModifiers(configurationSection), RecipeEffectsImpl.Builder::addModifiers);
         return qualityDataBuilder.build();
     }

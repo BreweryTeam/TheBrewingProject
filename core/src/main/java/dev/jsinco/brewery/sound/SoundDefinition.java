@@ -18,7 +18,7 @@ public record SoundDefinition(List<SoundSetting> sounds) {
      */
     public Sound.Builder sound() {
         SoundSetting soundSetting = sounds.get(RANDOM.nextInt(sounds.size()));
-        return Sound.sound().type(soundSetting.soundKey()).pitch(soundSetting.pitch().getRandom());
+        return Sound.sound().type(soundSetting.soundKey()).pitch(soundSetting.pitch().getRandom(RANDOM));
     }
 
     public record SoundSetting(Key soundKey, RangeF pitch) {

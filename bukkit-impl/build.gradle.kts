@@ -253,6 +253,9 @@ bukkit {
         register("brewery.command.encryption") {
             description = "Allows the user to use the /tbp encryption command."
         }
+        register("brewery.command.attribute") {
+            description = "Allows the user to use the /tbp attribute command."
+        }
         register("brewery.command.dump") {
             description = "Allows the user to use the /tbp dump command."
         }
@@ -270,6 +273,7 @@ bukkit {
                 "brewery.command.replicate" to true,
                 "brewery.command.version" to true,
                 "brewery.command.encryption" to true,
+                "brewery.command.attribute" to true,
                 "brewery.command.dump" to true,
             )
             default = BukkitPluginDescription.Permission.Default.OP
